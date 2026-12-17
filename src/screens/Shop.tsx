@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useStore, type ShopItem } from '../store';
+import { BackButton, C, Icon } from '../components/ui';
+import { longDay, nextWeekday } from '../lib/dates';
+import { lastPrice } from '../lib/planning';
+
+export default function Shop() {
+  const { shop, addShop, toggleShop, removeShop, nextTrip, setNextTrip, receipts } = useStore();
+  const [text, setText] = useState('');
+  const [editing, setEditing] = useState(false);
+  const mine = shop.filter((s) => !s.forMeals);
+  const forMeals = shop.filter((s) => s.forMeals);
+  const planned = forMeals.length > 0;
+
+  const known = shop.map((s) => lastPrice(receipts, s.name)).filter((p): p is number => p !== null);
+  const estimate = known.length ? known.reduce((a, b) => a + b, 0) : null;
+
+  const add = () => {
+    addShop(text);
+    setText('');
+  };
+
+  const row = (s: ShopItem, accent: string) => (
+    <div key={s.id} className={`check${s.checked ? ' done' : ''}`}>
+      <label className="check" style={{ flexGrow: 1 }}>
+        <input type="checkbox" checked={s.checked} onChange={() => toggleShop(s.id)} style={{ accentColor: accent }} />
+        <span>{s.name}</span>
+      </label>
+      {editing ? (
+        <button type="button" aria-label={`Remove ${s.name}`} onClick={() => removeShop(s.id)} style={{ width: 30, height: 30, border: 0, borderRadius: 15, background: C.track, color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+          {Icon.close(14)}
+        </button>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <main className="screen">
+      <header className="head">
+        <BackButton label="Back" />
+        <h1 className="title-l grow">Shopping List</h1>
+        <button type="button" className="circle" aria-label={editing ? 'Done editing' : 'Edit list'} aria-pressed={editing} onClick={() => setEditing(!editing)} style={{ border: 0, background: editing ? C.primary : C.lilac, color: editing ? '#fff' : C.primaryDark }}>
+          {Icon.pencil()}
+        </button>
+      </header>
+      <p style={{ marginTop: -6, fontSize: 14, fontWeight: 500, color: C.muted }}>
+        {shop.length} item{shop.length === 1 ? '' : 's'}
+        {estimate ? ` · about $${Math.round(estimate)}${known.length < shop.length ? '+' : ''}` : ''} ·{' '}
+        <label style={{ position: 'relative', textDecoration: 'underline', fontWeight: 700, color: C.ink }}>
+          {nextTrip ? longDay(nextTrip) : 'pick a shopping day'}
+          <input type="date" aria-label="Next shopping trip" value={nextTrip ?? ''} onChange={(e) => e.target.value && setNextTrip(e.target.value)} onFocus={() => !nextTrip && setNextTrip(nextWeekday(0))} style={{ position: 'absolute', inset: 0, opacity: 0, width: '100%' }} />
+        </label>
+      </p>
+
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          add();
+        }}
+      >
+        <label style={{ flexGrow: 1, height: 48, background: '#fff', border: `1.5px solid ${C.lineStrong}`, borderRadius: 24, display: 'flex', alignItems: 'center', padding: '0 16px' }}>
+          <input type="text" placeholder="Add something…" aria-label="Add an item" value={text} onChange={(e) => setText(e.target.value)} style={{ border: 0, outline: 'none', background: 'transparent', fontSize: 16, width: '100%' }} />
+        </label>
+        <button type="submit" aria-label="Add item" style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: C.primary, color: '#fff', fontSize: 24, fontWeight: 700, flexShrink: 0 }}>
+          +
+        </button>
+      </form>
+
+      <section style={{ background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 24, overflow: 'hidden' }}>
+        <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="between">
+            <h2 style={{ fontSize: 17, fontWeight: 800 }}>Added by you</h2>
+            <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>{mine.length} items</p>
+          </div>
+          {mine.map((s) => row(s, C.primary))}
+          {mine.length === 0 ? <p style={{ fontSize: 14, color: C.muted }}>Add anything you need, anytime.</p> : null}
+        </div>
+        {planned ? (
+          <>
+            <div aria-hidden="true" style={{ borderTop: '2px dashed #CFC4F0' }} />
+            <div style={{ background: C.mint, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 9 }}>
+              <h2 style={{ fontSize: 15, fontWeight: 800 }}>For your meals</h2>
+              {forMeals.map((s) => row(s, '#1E7A4C'))}
+            </div>
+          </>
+        ) : null}
+      </section>
+
+      {planned ? (
+        <Link to="/plan" className="link" style={{ alignSelf: 'center', color: C.primaryDark }}>
+          Change my meal plan
+        </Link>
+      ) : (
+        <Link to="/plan" className="big-btn">
+          {Icon.calendar(20)}Plan meals for this trip
+        </Link>
+      )}
+    </main>
+  );
+}
