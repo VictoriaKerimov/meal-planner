@@ -16,9 +16,11 @@ import RecipeEdit from './screens/RecipeEdit';
 import RecipeExport from './screens/RecipeExport';
 import ImportRecipe from './screens/ImportRecipe';
 import Settings from './screens/Settings';
+import Prep from './screens/Prep';
+import PrepList from './screens/PrepList';
 
 // Screens that hide the bottom bar (recipe screens and the trip planning steps).
-const NO_NAV = [/^\/recipe/, /^\/scan/, /^\/plan/];
+const NO_NAV = [/^\/recipe/, /^\/scan/, /^\/plan/, /^\/prep/];
 
 function Shell() {
   const { pathname } = useLocation();
@@ -44,6 +46,8 @@ function Shell() {
         <Route path="/recipe/import" element={<ImportRecipe />} />
         <Route path="/recipe/:id" element={<RecipeEdit />} />
         <Route path="/recipe/:id/export" element={<RecipeExport />} />
+        <Route path="/prep" element={<Prep />} />
+        <Route path="/prep/list" element={<PrepList />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Home />} />
       </Routes>

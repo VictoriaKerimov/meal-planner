@@ -111,6 +111,8 @@ interface State {
   draft: DraftPlan | null;
   calendar: Record<string, DayMeals>; // date -> meals
   prepDates: string[];
+  prepPicks: Record<string, string[]>; // prep date -> meal keys 'date|slot|idx' chosen to prep
+  prepDone: Record<string, string[]>; // prep date -> recipe ids checked off
 
   setProfile: (p: Partial<Profile>) => void;
 
@@ -139,6 +141,9 @@ interface State {
 
   addMealToDay: (date: string, slot: number, recipeId: string) => void;
   removeMealFromDay: (date: string, slot: number, index: number) => void;
+
+  setPrepPicks: (prepDate: string, keys: string[]) => void;
+  togglePrepDone: (prepDate: string, recipeId: string) => void;
 }
 
 /** A fresh pantry item built from a bought food name. */
@@ -169,6 +174,8 @@ export const useStore = create<State>()(
       draft: null,
       calendar: {},
       prepDates: [],
+      prepPicks: {},
+      prepDone: {},
 
       setProfile: (p) => set({ profile: { ...get().profile, ...p } }),
 
@@ -259,6 +266,12 @@ export const useStore = create<State>()(
         const day = { ...(get().calendar[date] ?? {}) };
         day[slot] = (day[slot] ?? []).filter((_, i) => i !== index);
         set({ calendar: { ...get().calendar, [date]: day } });
+      },
+
+      setPrepPicks: (prepDate, keys) => set({ prepPicks: { ...get().prepPicks, [prepDate]: keys } }),
+      togglePrepDone: (prepDate, recipeId) => {
+        const cur = get().prepDone[prepDate] ?? [];
+        set({ prepDone: { ...get().prepDone, [prepDate]: cur.includes(recipeId) ? cur.filter((x) => x !== recipeId) : [...cur, recipeId] } });
       }
     }),
     {
