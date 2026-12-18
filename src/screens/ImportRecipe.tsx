@@ -1,19 +1,21 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import RecipeLibrary from '../components/RecipeLibrary';
 import { uid, useStore, type Ingredient } from '../store';
 import { BackButton, C } from '../components/ui';
 import { MEAL_TYPES, METHODS, METHOD_INK, METHOD_STYLE, type MealType } from '../theme';
 import { importFromUrl, parseIngredient, parseRecipeText, type Draft } from '../lib/importRecipe';
 import { formatAmount } from '../lib/recipes';
 
-type Mode = 'link' | 'text';
+type Mode = 'library' | 'link' | 'text';
 
 const ingLine = (i: Omit<Ingredient, 'id'>) => (i.unit === 'each' && i.qty === 1 ? i.name : `${formatAmount(i)} ${i.name}`);
 
 export default function ImportRecipe() {
   const nav = useNavigate();
   const addRecipe = useStore((s) => s.addRecipe);
-  const [mode, setMode] = useState<Mode>('link');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<Mode>(params.get('from') === 'library' ? 'library' : 'link');
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -98,32 +100,39 @@ export default function ImportRecipe() {
       {!draft ? (
         <>
           <div style={{ display: 'flex', gap: 6, background: C.lilac, borderRadius: 22, padding: 4 }}>
+            {tab('library', 'Library')}
             {tab('link', 'Paste a link')}
             {tab('text', 'Paste text')}
           </div>
 
-          {mode === 'link' ? (
-            <label className="stack">
-              Recipe link
-              <input className="field" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && read()} placeholder="https://…" />
-            </label>
+          {mode === 'library' ? (
+            <RecipeLibrary />
           ) : (
-            <label className="stack">
-              Recipe
-              <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Name\nIngredients\n1 cup …\nSteps\n…'} style={{ height: 260, padding: 14, lineHeight: 1.45, resize: 'vertical' }} />
-            </label>
+            <>
+            {mode === 'link' ? (
+              <label className="stack">
+                Recipe link
+                <input className="field" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && read()} placeholder="https://…" />
+              </label>
+            ) : (
+              <label className="stack">
+                Recipe
+                <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder={'Name\nIngredients\n1 cup …\nSteps\n…'} style={{ height: 260, padding: 14, lineHeight: 1.45, resize: 'vertical' }} />
+              </label>
+            )}
+
+            <button type="button" className="link" style={{ alignSelf: 'flex-start', color: C.primaryDark }} onClick={pasteClipboard}>
+              Paste from clipboard
+            </button>
+
+            {error ? <p style={{ fontSize: 13, fontWeight: 600, color: C.redSoftInk, background: C.redSoft, borderRadius: 12, padding: '8px 12px' }}>{error}</p> : null}
+
+            <button type="button" className="big-btn" onClick={read} disabled={busy || (mode === 'link' ? !url.trim() : !text.trim())}>
+              {busy ? <div className="spinner" style={{ borderColor: 'rgba(255,255,255,.4)', borderTopColor: '#fff' }} /> : null}
+              {busy ? 'Reading…' : 'Read recipe'}
+            </button>
+            </>
           )}
-
-          <button type="button" className="link" style={{ alignSelf: 'flex-start', color: C.primaryDark }} onClick={pasteClipboard}>
-            Paste from clipboard
-          </button>
-
-          {error ? <p style={{ fontSize: 13, fontWeight: 600, color: C.redSoftInk, background: C.redSoft, borderRadius: 12, padding: '8px 12px' }}>{error}</p> : null}
-
-          <button type="button" className="big-btn" onClick={read} disabled={busy || (mode === 'link' ? !url.trim() : !text.trim())}>
-            {busy ? <div className="spinner" style={{ borderColor: 'rgba(255,255,255,.4)', borderTopColor: '#fff' }} /> : null}
-            {busy ? 'Reading…' : 'Read recipe'}
-          </button>
         </>
       ) : (
         <>
