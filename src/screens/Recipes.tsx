@@ -68,7 +68,7 @@ export default function Recipes() {
       <Sheet open={adding} onClose={() => setAdding(false)} title="Add a recipe">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {choice('/recipe/new', 'Make my own', 'Type in the name, ingredients and steps', C.lilac)}
-          {choice('/recipe/import?from=library', 'Pick from the library', '100 easy recipes, ready to add', C.butter)}
+          {choice('/recipe/import?from=library', 'Pick from the library', 'Ready-made recipes to add', C.butter)}
           {choice('/recipe/import', 'Import one', 'Paste a link or the recipe text', C.mint)}
         </div>
       </Sheet>

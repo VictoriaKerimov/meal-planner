@@ -6,7 +6,6 @@ export interface LibRecipe {
   key: string;
   name: string;
   types: MealType[];
-  dessert: boolean;
   method: Method;
   mins: number;
   ing: { qty: number; unit: Unit; name: string; grams: number }[];
@@ -16,17 +15,15 @@ export interface LibRecipe {
 const TYPE: Record<string, MealType> = { B: 'Breakfast', L: 'Lunch', D: 'Dinner', S: 'Snack' };
 
 /**
- * Compact builder. types: letters from B/L/D/S, or "X" for a dessert (saved as a Snack).
+ * Compact builder. types: letters from B/L/D/S; "X" (sweet treats) is saved as a Snack.
  * ing: "qty|unit|name|grams" joined with ";".
  */
 function r(name: string, types: string, method: Method, mins: number, ing: string, steps: string[]): LibRecipe {
-  const dessert = types.includes('X');
-  const t = dessert ? (['Snack'] as MealType[]) : [...types].map((c) => TYPE[c]);
+  const t = types.includes('X') ? (['Snack'] as MealType[]) : [...types].map((c) => TYPE[c]);
   return {
     key: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     name,
     types: t,
-    dessert,
     method,
     mins,
     ing: ing.split(';').map((s) => {

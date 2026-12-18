@@ -15,6 +15,7 @@ import AlmostDone from './screens/AlmostDone';
 import RecipeEdit from './screens/RecipeEdit';
 import RecipeExport from './screens/RecipeExport';
 import ImportRecipe from './screens/ImportRecipe';
+import LibraryCollection from './screens/LibraryCollection';
 import Settings from './screens/Settings';
 import Prep from './screens/Prep';
 import PrepList from './screens/PrepList';
@@ -44,6 +45,7 @@ function Shell() {
         <Route path="/plan/review" element={<AlmostDone />} />
         <Route path="/recipe/new" element={<RecipeEdit />} />
         <Route path="/recipe/import" element={<ImportRecipe />} />
+        <Route path="/recipe/library/:id" element={<LibraryCollection />} />
         <Route path="/recipe/:id" element={<RecipeEdit />} />
         <Route path="/recipe/:id/export" element={<RecipeExport />} />
         <Route path="/prep" element={<Prep />} />
