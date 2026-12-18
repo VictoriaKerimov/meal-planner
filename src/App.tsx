@@ -5,7 +5,7 @@ import Home from './screens/Home';
 import Scan from './screens/Scan';
 import Pantry from './screens/Pantry';
 import WentBad from './screens/WentBad';
-import Week from './screens/Week';
+import Recipes from './screens/Recipes';
 import Money from './screens/Money';
 import Months from './screens/Months';
 import Shop from './screens/Shop';
@@ -33,7 +33,7 @@ function Shell() {
         <Route path="/scan" element={<Scan />} />
         <Route path="/pantry" element={<Pantry />} />
         <Route path="/went-bad" element={<WentBad />} />
-        <Route path="/week" element={<Week />} />
+        <Route path="/recipes" element={<Recipes />} />
         <Route path="/money" element={<Money />} />
         <Route path="/money/months" element={<Months />} />
         <Route path="/shop" element={<Shop />} />

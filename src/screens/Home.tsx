@@ -1,26 +1,21 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useStore } from '../store';
-import { C, Icon, Sheet } from '../components/ui';
-import { MEAL_TYPES, METHOD_INK, METHOD_STYLE, type MealType } from '../theme';
+import { C, Icon } from '../components/ui';
+import WeekWidget from '../components/WeekWidget';
+import { METHOD_STYLE } from '../theme';
 import { longDay, today } from '../lib/dates';
 import { colorMap, sortPantry, soonChip } from '../lib/pantryView';
 
 export default function Home() {
-  const nav = useNavigate();
-  const { profile, pantry, recipes, shop, nextTrip, calendar, addMealToDay } = useStore();
+  const { profile, pantry, recipes, shop, nextTrip } = useStore();
   const [recipesOpen, setRecipesOpen] = useState(true);
-  const [adding, setAdding] = useState(false);
-  const [slot, setSlot] = useState<number>(1);
   const now = today();
 
   const sorted = useMemo(() => sortPantry(pantry), [pantry]);
   const colors = useMemo(() => colorMap(sorted), [sorted]);
   const soon = sorted.filter((p) => p.expires).slice(0, 16);
 
-  const todays = calendar[now] ?? {};
-  const menu: { slot: MealType; recipeId: string }[] = [];
-  MEAL_TYPES.forEach((t, si) => (todays[si] ?? []).forEach((rid) => menu.push({ slot: t, recipeId: rid })));
 
   const listCount = shop.filter((s) => !s.checked).length;
 
@@ -75,33 +70,7 @@ export default function Home() {
         )}
       </section>
 
-      <section>
-        <div className="between" style={{ alignItems: 'center', marginBottom: 10 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800 }}>Today's menu</h2>
-          <Link to="/week" className="link">
-            Full week
-          </Link>
-        </div>
-        <div className="grid2">
-          {menu.map((m, i) => {
-            const r = recipes.find((x) => x.id === m.recipeId);
-            if (!r) return null;
-            const st = METHOD_STYLE[r.method];
-            return (
-              <Link key={i} to={`/recipe/${r.id}`} style={{ background: st.bg, border: `1.5px solid ${r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 22, padding: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <p style={{ fontSize: 12, fontWeight: 700, color: METHOD_INK[r.method] }}>
-                  {m.slot.toUpperCase()} · {r.mins} MIN
-                </p>
-                <h3 style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{r.name}</h3>
-                <p style={{ marginTop: 4, fontSize: 13, fontWeight: 500 }}>{st.label}</p>
-              </Link>
-            );
-          })}
-          <button type="button" onClick={() => setAdding(true)} style={{ minHeight: 96, background: '#fff', border: '1.5px dashed #B9ACE8', borderRadius: 22, padding: 14, color: C.primaryDark, fontSize: 15, fontWeight: 700 }}>
-            + Add a meal
-          </button>
-        </div>
-      </section>
+      <WeekWidget />
 
       <section>
         <div className="between" style={{ alignItems: 'center', marginBottom: 10 }}>
@@ -135,36 +104,6 @@ export default function Home() {
         ) : null}
       </section>
 
-      <Sheet open={adding} onClose={() => setAdding(false)} title={`Add to ${longDay(now)}`}>
-        <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
-          {MEAL_TYPES.map((t, i) => (
-            <button key={t} type="button" className="chip" aria-pressed={slot === i} onClick={() => setSlot(i)} style={slot === i ? { background: C.blue, color: '#fff', borderColor: C.blue } : undefined}>
-              {t}
-            </button>
-          ))}
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {recipes.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => {
-                addMealToDay(now, slot, r.id);
-                setAdding(false);
-              }}
-              style={{ textAlign: 'left', background: METHOD_STYLE[r.method].bg, border: `1.5px solid ${r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 16, padding: '10px 14px', fontSize: 15, fontWeight: 700 }}
-            >
-              {r.name}
-              <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: C.muted }}>
-                {r.method} · {r.mins} min
-              </span>
-            </button>
-          ))}
-          <button type="button" className="link" style={{ alignSelf: 'flex-start', marginTop: 4 }} onClick={() => nav('/recipe/new')}>
-            + New recipe
-          </button>
-        </div>
-      </Sheet>
     </main>
   );
 }

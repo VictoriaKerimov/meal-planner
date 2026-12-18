@@ -21,6 +21,8 @@ function RecipeEdit({ id }: { id?: string }) {
   const [r, setR] = useState<Omit<Recipe, 'id'>>(existing ?? BLANK);
   const [editing, setEditing] = useState<Ingredient | null | 'new'>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const steps = r.steps ?? [];
 
   const set = (patch: Partial<Recipe>) => setR({ ...r, ...patch });
   const toggleType = (t: MealType) => set({ types: r.types.includes(t) ? r.types.filter((x) => x !== t) : MEAL_TYPES.filter((x) => x === t || r.types.includes(x)) });
@@ -123,15 +125,35 @@ function RecipeEdit({ id }: { id?: string }) {
         </button>
       </section>
 
-      <section className="card">
-        <h2 style={{ fontSize: 16, fontWeight: 800 }}>Steps</h2>
-        <textarea
-          aria-label="Steps, one per line"
-          value={(r.steps ?? []).join('\n')}
-          onChange={(e) => set({ steps: e.target.value.split('\n') })}
-          placeholder="One step per line"
-          style={{ minHeight: 90, border: 0, outline: 'none', resize: 'vertical', fontSize: 15, lineHeight: 1.5, background: 'transparent', padding: 0 }}
-        />
+      <section className="card" style={{ gap: stepsOpen ? 10 : 0 }}>
+        <button type="button" onClick={() => setStepsOpen(!stepsOpen)} aria-expanded={stepsOpen} style={{ border: 0, background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'var(--display)', fontSize: 16, fontWeight: 800, textAlign: 'left' }}>
+          <span style={{ flexGrow: 1 }}>
+            Steps <span style={{ fontFamily: 'var(--body)', fontSize: 13, fontWeight: 700, color: C.muted }}>{steps.filter((x) => x.trim()).length}</span>
+          </span>
+          {Icon.chevronDown(18, stepsOpen ? 180 : 0)}
+        </button>
+        {stepsOpen ? (
+          <>
+            {steps.map((st, i) => (
+              <div key={i} className="row" style={{ alignItems: 'flex-start' }}>
+                <span style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 12, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>{i + 1}</span>
+                <textarea
+                  aria-label={`Step ${i + 1}`}
+                  value={st}
+                  rows={Math.max(1, Math.ceil(st.length / 34))}
+                  onChange={(e) => set({ steps: steps.map((x, j) => (j === i ? e.target.value : x)) })}
+                  style={{ flexGrow: 1, border: 0, outline: 'none', resize: 'none', fontSize: 15, lineHeight: 1.45, background: 'transparent', padding: '3px 0', fontFamily: 'inherit' }}
+                />
+                <button type="button" aria-label={`Remove step ${i + 1}`} onClick={() => set({ steps: steps.filter((_, j) => j !== i) })} style={{ width: 26, height: 26, flexShrink: 0, border: 0, borderRadius: 13, background: C.track, color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                  {Icon.close(12)}
+                </button>
+              </div>
+            ))}
+            <button type="button" onClick={() => set({ steps: [...steps, ''] })} style={{ alignSelf: 'flex-start', height: 36, padding: '0 14px', border: '1.5px dashed #B9ACE8', borderRadius: 18, background: 'transparent', color: C.primaryDark, fontSize: 14, fontWeight: 700 }}>
+              + Add step
+            </button>
+          </>
+        ) : null}
       </section>
 
       <section className="card">

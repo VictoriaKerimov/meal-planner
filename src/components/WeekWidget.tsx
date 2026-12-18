@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useStore } from '../store';
+import { C, Icon, Sheet } from './ui';
+import { MEAL_TYPES, METHOD_INK, METHOD_STYLE } from '../theme';
+import { addDays, dayNum, dow, fromISO, longDay, today } from '../lib/dates';
+
+/** Home widget: a swipeable strip of days and the meals planned for the picked day. */
+export default function WeekWidget() {
+  const { calendar, prepDates, recipes, addMealToDay, removeMealFromDay } = useStore();
+  const now = today();
+  const [day, setDay] = useState(now);
+  const [adding, setAdding] = useState(false);
+  const [slot, setSlot] = useState(1);
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  // Three weeks starting Monday of this week.
+  const monday = addDays(now, -((fromISO(now).getDay() + 6) % 7));
+  const days = Array.from({ length: 21 }, (_, i) => addDays(monday, i));
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    const el = strip?.querySelector<HTMLElement>('[aria-current="date"]');
+    if (strip && el) strip.scrollLeft = el.offsetLeft - strip.clientWidth / 2 + el.clientWidth / 2;
+  }, []);
+
+  const meals = calendar[day] ?? {};
+  const list: { slot: number; idx: number; id: string }[] = [];
+  MEAL_TYPES.forEach((_, si) => (meals[si] ?? []).forEach((id, idx) => list.push({ slot: si, idx, id })));
+  const anyPlanned = Object.keys(calendar).some((d) => d >= now && Object.values(calendar[d]).some((a) => a.length));
+
+  return (
+    <section>
+      <div className="between" style={{ alignItems: 'center', marginBottom: 10 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>{day === now ? "Today's menu" : longDay(day)}</h2>
+        {day !== now ? (
+          <button type="button" className="link" onClick={() => setDay(now)}>
+            Today
+          </button>
+        ) : null}
+      </div>
+
+      <div ref={stripRef} style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -20px 12px', padding: '0 20px', position: 'relative' }}>
+        {days.map((d) => {
+          const isPrep = prepDates.includes(d);
+          const on = d === day;
+          const has = Object.values(calendar[d] ?? {}).some((a) => a.length);
+          return (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={on}
+              aria-current={d === now ? 'date' : undefined}
+              aria-label={`${longDay(d)}${isPrep ? ', prep day' : ''}`}
+              onClick={() => setDay(d)}
+              style={{ flex: '0 0 46px', height: 60, border: `1.5px solid ${on ? C.ink : isPrep && d !== now ? '#8B70F0' : C.lineStrong}`, borderRadius: 16, background: d === now ? C.butter : isPrep ? '#8B70F0' : 'transparent', color: isPrep && d !== now ? '#fff' : C.ink, fontSize: 13, fontWeight: 700, padding: 0, lineHeight: 1.25, position: 'relative' }}
+            >
+              {isPrep ? 'Prep' : dow(d)}
+              <br />
+              {dayNum(d)}
+              {has ? <span aria-hidden="true" style={{ position: 'absolute', bottom: 5, left: '50%', transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: 3, background: C.primary }} /> : null}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid2">
+        {list.map(({ slot: si, idx, id }) => {
+          const r = recipes.find((x) => x.id === id);
+          if (!r) return null;
+          const st = METHOD_STYLE[r.method];
+          return (
+            <div key={`${si}-${idx}`} style={{ position: 'relative', background: st.bg, border: `1.5px solid ${r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 22 }}>
+              <Link to={`/recipe/${r.id}`} style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <p style={{ fontSize: 12, fontWeight: 700, color: METHOD_INK[r.method], paddingRight: 22 }}>
+                  {MEAL_TYPES[si].toUpperCase()} · {r.mins} MIN
+                </p>
+                <h3 style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{r.name}</h3>
+                <p style={{ marginTop: 4, fontSize: 13, fontWeight: 500 }}>{st.label}</p>
+              </Link>
+              <button type="button" aria-label={`Remove ${r.name}`} onClick={() => removeMealFromDay(day, si, idx)} style={{ position: 'absolute', top: 8, right: 8, width: 26, height: 26, border: 0, borderRadius: 13, background: 'rgba(255,255,255,0.75)', color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                {Icon.close(12)}
+              </button>
+            </div>
+          );
+        })}
+        <button type="button" onClick={() => setAdding(true)} style={{ minHeight: 96, background: '#fff', border: '1.5px dashed #B9ACE8', borderRadius: 22, padding: 14, color: C.primaryDark, fontSize: 15, fontWeight: 700 }}>
+          + Add a meal
+        </button>
+      </div>
+      {!anyPlanned ? (
+        <Link to="/plan" className="link" style={{ display: 'inline-block', marginTop: 10, color: C.primaryDark }}>
+          Plan meals for your next trip
+        </Link>
+      ) : null}
+
+      <Sheet open={adding} onClose={() => setAdding(false)} title={`Add to ${longDay(day)}`}>
+        <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+          {MEAL_TYPES.map((t, i) => (
+            <button key={t} type="button" className="chip" aria-pressed={slot === i} onClick={() => setSlot(i)} style={slot === i ? { background: C.blue, color: '#fff', borderColor: C.blue } : undefined}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {recipes.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => {
+                addMealToDay(day, slot, r.id);
+                setAdding(false);
+              }}
+              style={{ textAlign: 'left', background: METHOD_STYLE[r.method].bg, border: `1.5px solid ${r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 16, padding: '10px 14px', fontSize: 15, fontWeight: 700 }}
+            >
+              {r.name}
+              <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: C.muted }}>
+                {r.method} · {r.mins} min
+              </span>
+            </button>
+          ))}
+          {recipes.length === 0 ? (
+            <Link to="/recipe/new" className="empty">
+              Add your first recipe
+            </Link>
+          ) : null}
+        </div>
+      </Sheet>
+    </section>
+  );
+}
