@@ -37,6 +37,7 @@ export interface Recipe {
   method: Method;
   mins: number;
   ingredients: Ingredient[];
+  steps?: string[];
 }
 
 export interface PantryItem {

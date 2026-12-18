@@ -109,9 +109,14 @@ export default function Home() {
             My recipes <span style={{ fontFamily: 'var(--body)', fontSize: 14, fontWeight: 700, color: C.muted }}>{recipes.length}</span>
             {Icon.chevronDown(18, recipesOpen ? 180 : 0)}
           </button>
-          <Link to="/recipe/new" className="link">
-            + New recipe
-          </Link>
+          <div className="row" style={{ gap: 14 }}>
+            <Link to="/recipe/import" className="link">
+              Import
+            </Link>
+            <Link to="/recipe/new" className="link">
+              + New recipe
+            </Link>
+          </div>
         </div>
         {recipesOpen ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

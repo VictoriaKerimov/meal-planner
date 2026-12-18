@@ -30,7 +30,7 @@ function RecipeEdit({ id }: { id?: string }) {
 
   const persist = (): string | null => {
     if (!canSave) return null;
-    const clean = { ...r, name: r.name.trim() };
+    const clean = { ...r, name: r.name.trim(), steps: (r.steps ?? []).map((s) => s.trim()).filter(Boolean) };
     if (existing) {
       updateRecipe(existing.id, clean);
       return existing.id;
@@ -121,6 +121,17 @@ function RecipeEdit({ id }: { id?: string }) {
         <button type="button" onClick={() => setEditing('new')} style={{ alignSelf: 'flex-start', height: 36, padding: '0 14px', border: '1.5px dashed #B9ACE8', borderRadius: 18, background: 'transparent', color: C.primaryDark, fontSize: 14, fontWeight: 700 }}>
           + Add ingredient
         </button>
+      </section>
+
+      <section className="card">
+        <h2 style={{ fontSize: 16, fontWeight: 800 }}>Steps</h2>
+        <textarea
+          aria-label="Steps, one per line"
+          value={(r.steps ?? []).join('\n')}
+          onChange={(e) => set({ steps: e.target.value.split('\n') })}
+          placeholder="One step per line"
+          style={{ minHeight: 90, border: 0, outline: 'none', resize: 'vertical', fontSize: 15, lineHeight: 1.5, background: 'transparent', padding: 0 }}
+        />
       </section>
 
       <section className="card">

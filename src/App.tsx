@@ -14,6 +14,7 @@ import Calendar from './screens/Calendar';
 import AlmostDone from './screens/AlmostDone';
 import RecipeEdit from './screens/RecipeEdit';
 import RecipeExport from './screens/RecipeExport';
+import ImportRecipe from './screens/ImportRecipe';
 import Settings from './screens/Settings';
 
 // Screens that hide the bottom bar (recipe screens and the trip planning steps).
@@ -40,6 +41,7 @@ function Shell() {
         <Route path="/plan/calendar" element={<Calendar />} />
         <Route path="/plan/review" element={<AlmostDone />} />
         <Route path="/recipe/new" element={<RecipeEdit />} />
+        <Route path="/recipe/import" element={<ImportRecipe />} />
         <Route path="/recipe/:id" element={<RecipeEdit />} />
         <Route path="/recipe/:id/export" element={<RecipeExport />} />
         <Route path="/settings" element={<Settings />} />
