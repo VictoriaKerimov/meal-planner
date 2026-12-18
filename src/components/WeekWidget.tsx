@@ -33,7 +33,6 @@ export default function WeekWidget() {
   const meals = calendar[day] ?? {};
   const list: { slot: number; idx: number; id: string }[] = [];
   MEAL_TYPES.forEach((_, si) => (meals[si] ?? []).forEach((id, idx) => list.push({ slot: si, idx, id })));
-  const anyPlanned = Object.keys(calendar).some((d) => d >= now && Object.values(calendar[d]).some((a) => a.length));
 
   return (
     <section>
@@ -117,11 +116,6 @@ export default function WeekWidget() {
           + Add a meal
         </button>
       </div>
-      {!anyPlanned ? (
-        <Link to="/plan" className="link" style={{ display: 'inline-block', marginTop: 10, color: C.primaryDark }}>
-          Plan meals for your next trip
-        </Link>
-      ) : null}
 
       <Sheet open={adding} onClose={() => setAdding(false)} title={`Add to ${longDay(day)}`}>
         <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
