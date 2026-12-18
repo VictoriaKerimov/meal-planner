@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Meal Planner',
-        short_name: 'Meals',
+        name: 'Yum!',
+        short_name: 'Yum!',
         description: 'Track groceries, plan meals, waste less.',
         theme_color: '#FAF8FF',
         background_color: '#FAF8FF',

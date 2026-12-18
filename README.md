@@ -1,4 +1,4 @@
-# Meal Planner
+# Yum!
 
 A pretty, phone-first app to track groceries, plan meals for each shopping trip, and waste less food.
 Built from the approved "Juicy Pop" light pastel design.
