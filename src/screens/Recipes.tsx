@@ -9,13 +9,11 @@ import RecipeFilter, { useRecipeFilter } from '../components/RecipeFilter';
 export default function Recipes() {
   const nav = useNavigate();
   const recipes = useStore((s) => s.recipes);
-  const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
   const f = useRecipeFilter();
-  const needle = q.trim().toLowerCase();
 
   const shown = recipes
-    .filter((r) => (!needle || r.name.toLowerCase().includes(needle) || r.ingredients.some((i) => i.name.toLowerCase().includes(needle))) && f.match(r))
+    .filter(f.match)
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const choice = (to: string, title: string, sub: string, bg: string) => (
@@ -36,11 +34,6 @@ export default function Recipes() {
           {Icon.plus()}
         </button>
       </header>
-
-      <label style={{ height: 46, background: '#fff', border: `1.5px solid ${C.lineStrong}`, borderRadius: 23, display: 'flex', alignItems: 'center', gap: 8, padding: '0 14px', color: C.muted }}>
-        {Icon.search()}
-        <input type="search" aria-label="Search recipes" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: 0, outline: 'none', background: 'transparent', fontSize: 16, width: '100%' }} />
-      </label>
 
       <RecipeFilter f={f} count={shown.length} />
 
