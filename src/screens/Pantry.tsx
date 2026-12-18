@@ -74,17 +74,13 @@ export default function Pantry() {
 
   return (
     <main className="screen">
-      <header className="head" style={{ alignItems: 'flex-end' }}>
-        <h1 className="title-xl grow">My pantry</h1>
-        <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>{pantry.length} items</p>
+      <header className="head">
+        <h1 className="title-xl grow" style={{ whiteSpace: 'nowrap' }}>
+          My pantry
+        </h1>
         <button type="button" className="circle" aria-label="Add an item" onClick={() => setEditing('new')} style={{ background: C.lilac, borderColor: 'transparent', color: C.primaryDark }}>
           {Icon.plus()}
         </button>
-        {urgent.length === 0 ? (
-          <button type="button" className="circle" aria-label={trashLabel} onClick={onTrash} {...dropProps} style={{ color: C.muted, borderColor: C.lineStrong, background: active ? C.track : '#fff' }}>
-            {Icon.trash()}
-          </button>
-        ) : null}
       </header>
 
       <div className="row" style={{ overflowX: 'auto' }}>
@@ -93,6 +89,17 @@ export default function Pantry() {
             {f}
           </button>
         ))}
+      </div>
+
+      <div className="row" style={{ justifyContent: 'space-between', minHeight: 44 }}>
+        <p style={{ fontSize: 14, fontWeight: 700 }}>
+          {pantry.length} item{pantry.length === 1 ? '' : 's'}
+        </p>
+        {urgent.length === 0 ? (
+          <button type="button" className="circle" aria-label={trashLabel} onClick={onTrash} {...dropProps} style={{ color: C.muted, borderColor: C.lineStrong, background: active ? C.track : '#fff' }}>
+            {Icon.trash()}
+          </button>
+        ) : null}
       </div>
 
       {urgent.length ? (
