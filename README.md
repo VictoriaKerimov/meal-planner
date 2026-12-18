@@ -49,5 +49,4 @@ npm run build    # production build in dist/
 - Receipt reading uses [Tesseract.js](https://github.com/naptha/tesseract.js). The first scan downloads the reader (a few MB), then it's cached.
 - Nutrition search uses the USDA `DEMO_KEY`, which allows about 30 searches an hour. For more, get a free key at
   https://fdc.nal.usda.gov/api-key-signup and build with `VITE_FDC_API_KEY=yourkey`.
-- Starter recipes come with approximate USDA nutrition. Edit or delete them anytime.
 - Your data lives in this browser on this phone. Deleting the app from your home screen or clearing browser data erases it.

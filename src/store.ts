@@ -5,7 +5,6 @@ import { MEAL_TYPES } from './theme';
 import type { Category, Location } from './lib/food';
 import { guessCategory, guessLocation, guessShelfDays, isHousehold, isLongLasting } from './lib/food';
 import { addDays, today } from './lib/dates';
-import { STARTER_RECIPES } from './starterRecipes';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
@@ -153,6 +152,8 @@ export function pantryFromName(name: string, price: number | null, bought = toda
   };
 }
 
+const OLD_STARTERS = new Set(['Yogurt berry bowl', 'Overnight oats', 'Chicken & rice bowl', 'Chicken Caesar wrap', 'Crunchy spinach salad', 'Crispy chickpea bowl', 'Rice & beans', 'Apple & peanut butter', 'Egg fried rice']);
+
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
@@ -160,7 +161,7 @@ export const useStore = create<State>()(
       pantry: [],
       wentBad: [],
       receipts: [],
-      recipes: STARTER_RECIPES.map((r) => ({ ...r, id: uid(), ingredients: r.ingredients.map((i) => ({ ...i, id: uid() })) })),
+      recipes: [],
       shop: [],
       nextTrip: null,
       budget: null,
@@ -259,7 +260,16 @@ export const useStore = create<State>()(
         set({ calendar: { ...get().calendar, [date]: day } });
       }
     }),
-    { name: 'meal-planner', version: 1 }
+    {
+      name: 'meal-planner',
+      version: 2,
+      // v2: the app no longer ships starter recipes; remove them from phones that got them.
+      migrate: (persisted, version) => {
+        const state = persisted as State;
+        if (version < 2 && state?.recipes) state.recipes = state.recipes.filter((r) => !OLD_STARTERS.has(r.name));
+        return state;
+      }
+    }
   )
 );
 
