@@ -30,7 +30,7 @@ export const C = {
   prep: '#8B70F0'
 } as const;
 
-export const METHODS = ['No cook', 'Microwave', 'Air fryer', 'Stove'] as const;
+export const METHODS = ['No cook', 'Chopping', 'Microwave', 'Air fryer', 'Stove'] as const;
 export type Method = (typeof METHODS)[number];
 
 export const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const;
@@ -39,6 +39,8 @@ export type MealType = (typeof MEAL_TYPES)[number];
 // Meals are colored by cooking method everywhere.
 export const METHOD_STYLE: Record<Method, { bg: string; edge: string; tint: string; label: string }> = {
   'No cook': { bg: '#DCEBFF', edge: '#A9C8F5', tint: '#EEF5FF', label: 'No cooking' },
+  // Salads and anything made on the chopping board.
+  Chopping: { bg: '#E2D9FF', edge: '#B9A6F2', tint: '#F1ECFF', label: 'Chopping board' },
   Microwave: { bg: '#FFFFFF', edge: '#CFC4F0', tint: '#FFFFFF', label: 'Microwave only' },
   'Air fryer': { bg: '#D5F5E3', edge: '#A9E5C4', tint: '#EAFAF1', label: 'Air fryer' },
   Stove: { bg: '#FFDDEA', edge: '#F5B3CC', tint: '#FFEFF5', label: 'Stove' }
@@ -46,6 +48,7 @@ export const METHOD_STYLE: Record<Method, { bg: string; edge: string; tint: stri
 
 export const METHOD_INK: Record<Method, string> = {
   'No cook': '#1D4A94',
+  Chopping: '#4B32B8',
   Microwave: '#4B32B8',
   'Air fryer': '#1E5E3D',
   Stove: '#8E1F4C'
