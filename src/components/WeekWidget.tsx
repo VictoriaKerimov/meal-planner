@@ -4,10 +4,11 @@ import { useStore } from '../store';
 import { C, Icon, Sheet } from './ui';
 import { MEAL_TYPES, METHOD_INK, METHOD_STYLE } from '../theme';
 import { addDays, dayNum, dow, fromISO, longDay, today } from '../lib/dates';
+import { isClose } from '../lib/prep';
 
 /** Home widget: a swipeable strip of days and the meals planned for the picked day. */
 export default function WeekWidget() {
-  const { calendar, prepDates, recipes, addMealToDay, removeMealFromDay } = useStore();
+  const { calendar, prepDates, recipes, addMealToDay, removeMealFromDay, nextTrip, draft } = useStore();
   const now = today();
   const [day, setDay] = useState(now);
   const [adding, setAdding] = useState(false);
@@ -17,6 +18,11 @@ export default function WeekWidget() {
   // Three weeks starting Monday of this week.
   const monday = addDays(now, -((fromISO(now).getDay() + 6) % 7));
   const days = Array.from({ length: 21 }, (_, i) => addDays(monday, i));
+
+  // Shopping trips: the next one, then repeating every trip length (from the last plan).
+  const tripLen = Math.max(1, draft?.days ?? 7);
+  const trips = new Set<string>();
+  if (nextTrip) for (let t = nextTrip; t <= days[days.length - 1]; t = addDays(t, tripLen)) trips.add(t);
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -42,23 +48,46 @@ export default function WeekWidget() {
 
       <div ref={stripRef} style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -20px 12px', padding: '0 20px', position: 'relative' }}>
         {days.map((d) => {
-          const isPrep = prepDates.includes(d);
+          const isPrep = prepDates.includes(d) && d >= now;
+          const isShop = trips.has(d) && d >= now;
           const on = d === day;
           const has = Object.values(calendar[d] ?? {}).some((a) => a.length);
+          const close = isClose(d, now);
+          // Far-off days use the light card colors; within 2 days they turn bold like the Home cards.
+          const shopBg = close ? C.blue : C.sky;
+          const prepBg = close ? C.prep : C.lilac;
+          let bg = 'transparent';
+          let fg: string = C.ink;
+          let edge: string = C.lineStrong;
+          if (isShop && isPrep) {
+            bg = `linear-gradient(135deg, ${shopBg} 50%, ${prepBg} 50%)`;
+            fg = close ? '#fff' : C.ink;
+            edge = 'transparent';
+          } else if (isShop) {
+            bg = shopBg;
+            fg = close ? '#fff' : C.skyInk;
+            edge = close ? C.blue : '#B8D3F5';
+          } else if (isPrep) {
+            bg = prepBg;
+            fg = close ? '#fff' : C.primaryDark;
+            edge = close ? C.prep : '#CFC2F7';
+          }
+          if (d === now && !isShop && !isPrep) bg = C.butter;
+          const label = isShop && isPrep ? 'Both' : isShop ? 'Shop' : isPrep ? 'Prep' : dow(d);
           return (
             <button
               key={d}
               type="button"
               aria-pressed={on}
               aria-current={d === now ? 'date' : undefined}
-              aria-label={`${longDay(d)}${isPrep ? ', prep day' : ''}`}
+              aria-label={`${longDay(d)}${isShop ? ', shopping trip' : ''}${isPrep ? ', prep day' : ''}`}
               onClick={() => setDay(d)}
-              style={{ flex: '0 0 46px', height: 60, border: `1.5px solid ${on ? C.ink : isPrep && d !== now ? '#8B70F0' : C.lineStrong}`, borderRadius: 16, background: d === now ? C.butter : isPrep ? '#8B70F0' : 'transparent', color: isPrep && d !== now ? '#fff' : C.ink, fontSize: 13, fontWeight: 700, padding: 0, lineHeight: 1.25, position: 'relative' }}
+              style={{ flex: '0 0 46px', height: 60, border: `1.5px solid ${on ? C.ink : edge}`, borderRadius: 16, background: bg, color: fg, fontSize: 13, fontWeight: 700, padding: 0, lineHeight: 1.25, position: 'relative', boxShadow: d === now && (isShop || isPrep) ? `0 0 0 2px ${C.butter}` : 'none' }}
             >
-              {isPrep ? 'Prep' : dow(d)}
+              {label}
               <br />
               {dayNum(d)}
-              {has ? <span aria-hidden="true" style={{ position: 'absolute', bottom: 5, left: '50%', transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: 3, background: C.primary }} /> : null}
+              {has ? <span aria-hidden="true" style={{ position: 'absolute', bottom: 5, left: '50%', transform: 'translateX(-50%)', width: 5, height: 5, borderRadius: 3, background: close && (isShop || isPrep) ? '#fff' : C.primary }} /> : null}
             </button>
           );
         })}
