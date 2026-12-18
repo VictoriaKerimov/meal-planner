@@ -7,7 +7,6 @@ export interface Collection {
   name: string;
   cuisine: string;
   blurb: string;
-  cover: string; // Wikipedia article for the cover photo
   recipes: LibRecipe[];
 }
 
@@ -16,8 +15,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'easy-american',
     name: 'Easy American',
     cuisine: 'American',
-    blurb: 'Quick classics, mostly no-cook, chopping board, microwave and air fryer',
-    cover: 'Cobb_salad',
+    blurb: 'Quick classics: no-cook, chopping board, microwave, air fryer',
     recipes: LIBRARY
   }
 ];

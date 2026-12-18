@@ -6,7 +6,7 @@ import { METHOD_INK, METHOD_STYLE } from '../theme';
 import { formatAmount } from '../lib/recipes';
 import { COLLECTIONS } from '../data/collections';
 import { fromLibrary, type LibRecipe } from '../data/library';
-import { LIB_IMAGES } from '../data/libraryImages';
+import { LIB_PHOTOS } from '../data/libraryImages';
 import RecipeFilter, { useRecipeFilter } from '../components/RecipeFilter';
 import FoodCard from '../components/FoodCard';
 
@@ -58,9 +58,9 @@ export default function LibraryCollection() {
 
       <div className="between" style={{ alignItems: 'center' }}>
         <p style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>
-          {shown.length} {filtered ? 'shown' : 'recipes'} · each makes 1 serving
+          {shown.length} {filtered ? 'shown' : 'recipes'} · 1 serving each
         </p>
-        <button type="button" disabled={notYet.length === 0} onClick={() => setConfirm(notYet.map((l) => l.key))} style={{ height: 38, padding: '0 16px', border: 0, borderRadius: 19, background: notYet.length ? C.primary : C.track, color: notYet.length ? '#fff' : C.muted, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <button type="button" disabled={notYet.length === 0} onClick={() => setConfirm(notYet.map((l) => l.key))} style={{ height: 38, padding: '0 16px', border: 0, borderRadius: 19, background: notYet.length ? C.primary : C.track, color: notYet.length ? '#fff' : C.muted, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', flexShrink: 0 }}>
           {Icon.plus(16)}
           {notYet.length === 0 ? 'All added' : filtered ? `Add these ${notYet.length}` : `Add all ${notYet.length}`}
         </button>
@@ -72,7 +72,7 @@ export default function LibraryCollection() {
           return (
             <FoodCard
               key={l.key}
-              image={LIB_IMAGES[l.key]}
+              photo={LIB_PHOTOS[l.key]}
               onOpen={() => setOpen(l)}
               action={
                 have ? (
@@ -96,6 +96,7 @@ export default function LibraryCollection() {
           );
         })}
         {shown.length === 0 ? <p style={{ textAlign: 'center', color: C.muted, fontWeight: 600, marginTop: 10 }}>No matches</p> : null}
+        <p style={{ textAlign: 'center', fontSize: 11, fontWeight: 500, color: C.muted, marginTop: 6 }}>Photos from Wikipedia / Wikimedia Commons</p>
       </div>
 
       {/* One recipe's details */}

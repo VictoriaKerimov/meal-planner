@@ -4,6 +4,7 @@ import { C, Icon, softShadow } from './ui';
 import { METHODS, type Method } from '../theme';
 import { COLLECTIONS, methodsIn } from '../data/collections';
 import FoodCard from './FoodCard';
+import { COVER_PHOTOS } from '../data/libraryImages';
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const opt = (on: boolean, dark: string) => (on ? { background: dark, color: '#fff', borderColor: dark } : { background: '#fff', color: C.ink, borderColor: C.lineStrong });
@@ -73,12 +74,12 @@ export default function RecipeLibrary() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {shown.map((c) => (
-          <FoodCard key={c.id} image={c.cover} height={128} onOpen={() => nav(`/recipe/library/${c.id}`)} action={<span style={{ color: '#fff' }}>{Icon.chevronRight(20)}</span>}>
+          <FoodCard key={c.id} photo={COVER_PHOTOS[c.id]} height={150} onOpen={() => nav(`/recipe/library/${c.id}`)} action={<span style={{ color: '#fff' }}>{Icon.chevronRight(20)}</span>}>
             <span style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 800, lineHeight: 1.1 }}>{c.name}</span>
             <span style={{ fontSize: 13, fontWeight: 700, opacity: 0.95 }}>
-              {c.recipes.length} recipes · {c.cuisine}
+              {c.recipes.length} recipes
             </span>
-            <span style={{ fontSize: 12, fontWeight: 500, opacity: 0.85, lineHeight: 1.25 }}>{c.blurb}</span>
+            <span style={{ fontSize: 12, fontWeight: 500, opacity: 0.85, lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.blurb}</span>
           </FoodCard>
         ))}
         {shown.length === 0 ? <p style={{ textAlign: 'center', color: C.muted, fontWeight: 600, marginTop: 10 }}>No matches</p> : null}

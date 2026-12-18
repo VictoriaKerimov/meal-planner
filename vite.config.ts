@@ -29,10 +29,16 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-        // Recipe library photos (Wikipedia / Wikimedia) stay available offline once seen.
+        // Recipe library photos are cached the first time they are seen, not up front:
+        // bundled ones in /food, and the rest loaded straight from Wikimedia.
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/upload\.wikimedia\.org\//,
+            handler: 'CacheFirst',
+            options: { cacheName: 'wiki-photos', expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 90 }, cacheableResponse: { statuses: [0, 200] } }
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/food/'),
             handler: 'CacheFirst',
             options: { cacheName: 'food-photos', expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 90 }, cacheableResponse: { statuses: [0, 200] } }
           }
