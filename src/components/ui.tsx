@@ -92,7 +92,7 @@ export function BottomNav() {
       <NavLink to="/scan" aria-label="Scan receipt" className="scan">
         {Icon.camera()}
       </NavLink>
-      {item('/recipes', 'Recipes', Icon.book())}
+      {item('/recipes', 'My recipes', Icon.book())}
       {item('/money', 'Money', Icon.chart())}
     </nav>
   );

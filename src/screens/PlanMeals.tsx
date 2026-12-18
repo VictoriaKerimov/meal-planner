@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { BackButton, C, Icon, softShadow } from '../components/ui';
-import { MEAL_TYPES, METHODS, METHOD_STYLE, type MealType, type Method } from '../theme';
+import { BackButton, C, Icon } from '../components/ui';
+import { METHOD_STYLE } from '../theme';
+import RecipeFilter, { useRecipeFilter } from '../components/RecipeFilter';
 import { prunePlaced, useDraft } from '../lib/draft';
 
 const LENGTHS = [
@@ -16,9 +16,7 @@ export default function PlanMeals() {
   const nav = useNavigate();
   const recipes = useStore((s) => s.recipes);
   const [draft, update] = useDraft();
-  const [open, setOpen] = useState(false);
-  const [types, setTypes] = useState<MealType[]>([]);
-  const [methods, setMethods] = useState<Method[]>([]);
+  const f = useRecipeFilter();
 
   if (!draft) return null;
   const counts = draft.counts;
@@ -29,16 +27,12 @@ export default function PlanMeals() {
   };
   const setDays = (days: number) => update({ days, placed: prunePlaced(draft.placed, counts, days), prep: draft.prep.filter((p) => p < days) });
 
-  const toggle = <T,>(list: T[], v: T, set: (l: T[]) => void) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-  const match = (r: (typeof recipes)[number]) => (types.length === 0 || r.types.some((t) => types.includes(t))) && (methods.length === 0 || methods.includes(r.method));
-  const shown = recipes.filter(match);
+  const shown = recipes.filter(f.match);
   // Snacks don't count toward the meal total.
   const total = recipes.filter((r) => r.types.some((t) => t !== 'Snack')).reduce((s, r) => s + (counts[r.id] ?? 0), 0);
-  const nActive = types.length + methods.length;
   const lengthLabel = LENGTHS.find((l) => l.days === draft.days)?.label ?? `${draft.days} days`;
   const anyPicked = Object.values(counts).some((n) => n > 0);
 
-  const opt = (on: boolean, dark: string) => (on ? { background: dark, color: '#fff', borderColor: dark } : { background: '#fff', color: C.ink, borderColor: C.lineStrong });
 
   return (
     <main className="screen no-nav">
@@ -76,62 +70,7 @@ export default function PlanMeals() {
           </p>
         </div>
 
-        <div className="row" style={{ flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="chip" style={nActive || open ? { background: C.ink, color: '#fff', borderColor: C.ink } : undefined}>
-            {Icon.filter()}
-            {nActive ? `Filter · ${nActive}` : 'Filter'}
-          </button>
-          {types.map((t) => (
-            <button key={t} type="button" aria-label={`Remove filter ${t}`} onClick={() => toggle(types, t, setTypes)} style={{ height: 32, padding: '0 10px', border: 0, borderRadius: 16, background: C.sky, color: C.skyInk, fontSize: 13, fontWeight: 700 }}>
-              {t} ×
-            </button>
-          ))}
-          {methods.map((m) => (
-            <button key={m} type="button" aria-label={`Remove filter ${m}`} onClick={() => toggle(methods, m, setMethods)} style={{ height: 32, padding: '0 10px', border: 0, borderRadius: 16, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 700 }}>
-              {m} ×
-            </button>
-          ))}
-        </div>
-
-        {open ? (
-          <div style={{ background: '#fff', border: `1.5px solid ${C.lineStrong}`, borderRadius: 20, padding: 14, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: softShadow }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <p className="label muted">TYPE OF MEAL</p>
-              <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
-                {MEAL_TYPES.map((t) => (
-                  <button key={t} type="button" aria-pressed={types.includes(t)} onClick={() => toggle(types, t, setTypes)} className="chip" style={{ height: 34, fontSize: 13, ...opt(types.includes(t), C.blue) }}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <p className="label muted">COOKING METHOD</p>
-              <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
-                {METHODS.map((m) => (
-                  <button key={m} type="button" aria-pressed={methods.includes(m)} onClick={() => toggle(methods, m, setMethods)} className="chip" style={{ height: 34, fontSize: 13, ...opt(methods.includes(m), C.ink) }}>
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="between" style={{ alignItems: 'center' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setTypes([]);
-                  setMethods([]);
-                }}
-                style={{ height: 38, padding: '0 14px', border: 0, background: 'transparent', color: C.primaryDark, fontSize: 14, fontWeight: 700 }}
-              >
-                Clear all
-              </button>
-              <button type="button" onClick={() => setOpen(false)} style={{ height: 38, padding: '0 18px', border: 0, borderRadius: 19, background: C.ink, color: '#fff', fontSize: 14, fontWeight: 700 }}>
-                Show {shown.length} recipes
-              </button>
-            </div>
-          </div>
-        ) : null}
+        <RecipeFilter f={f} count={shown.length} />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {shown.map((r) => {

@@ -59,7 +59,7 @@ export default function TimerDial({ value, onChange }: { value: number; onChange
 
   return (
     <div style={{ position: 'relative', width: 168, height: 178, flexShrink: 0 }}>
-      <div aria-hidden="true" style={{ position: 'absolute', left: 68, top: 0, width: 32, height: 16, borderRadius: '8px 8px 3px 3px', background: '#1A1426' }} />
+      <div aria-hidden="true" style={{ position: 'absolute', left: 72, top: 3, width: 24, height: 12, borderRadius: '8px 8px 3px 3px', background: '#4A3F6B' }} />
       <svg
         role="slider"
         tabIndex={0}
@@ -82,23 +82,22 @@ export default function TimerDial({ value, onChange }: { value: number; onChange
         viewBox="-4 -4 168 168"
         style={{ position: 'absolute', left: 0, top: 10, touchAction: 'none', cursor: 'grab', outline: 'none' }}
       >
-        <circle cx="80" cy="80" r="80" fill="#1A1426" />
-        <circle cx="80" cy="80" r="70" fill="#FFFFFF" />
-        {wedge ? <path d={wedge} fill="#EDEDED" /> : null}
+        <circle cx="80" cy="80" r="76" fill="#FFFFFF" stroke="#4A3F6B" strokeWidth="4" />
+        {wedge ? <path d={wedge} fill="#F1ECFF" /> : null}
         {TICKS.map((t, i) => (
-          <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.major ? '#1A1426' : '#9A9A9A'} strokeWidth={t.major ? 2.2 : 1.2} strokeLinecap="round" />
+          <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.major ? '#6E6590' : '#C4BED6'} strokeWidth={t.major ? 1.6 : 1} strokeLinecap="round" />
         ))}
         {LABELS.map((l) => (
-          <text key={l.m} x={l.x} y={l.y} textAnchor="middle" fontSize="11" fontWeight="700" fill="#1A1426" fontFamily="DM Sans, sans-serif">
+          <text key={l.m} x={l.x} y={l.y} textAnchor="middle" fontSize="11" fontWeight="500" fill="#6E6590" fontFamily="DM Sans, sans-serif">
             {l.m}
           </text>
         ))}
         <g transform={`rotate(${a} 80 80)`}>
-          <line x1="80" y1="80" x2="80" y2="22" stroke="#6B4EE6" strokeWidth="4" strokeLinecap="round" />
-          <path d="M80 12 L87 26 L73 26 Z" fill="#6B4EE6" />
+          <line x1="80" y1="80" x2="80" y2="22" stroke="#6B4EE6" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M80 14 L85.5 25 L74.5 25 Z" fill="#6B4EE6" />
         </g>
-        <circle cx="80" cy="80" r="13" fill="#6B4EE6" />
-        <circle cx="80" cy="80" r="5" fill="#FFFFFF" />
+        <circle cx="80" cy="80" r="9" fill="#6B4EE6" />
+        <circle cx="80" cy="80" r="3.5" fill="#FFFFFF" />
       </svg>
     </div>
   );

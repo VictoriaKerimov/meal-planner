@@ -1,15 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store';
 import { C, Icon } from '../components/ui';
 import WeekWidget from '../components/WeekWidget';
-import { METHOD_STYLE } from '../theme';
 import { longDay, today } from '../lib/dates';
 import { colorMap, sortPantry, soonChip } from '../lib/pantryView';
 
 export default function Home() {
-  const { profile, pantry, recipes, shop, nextTrip } = useStore();
-  const [recipesOpen, setRecipesOpen] = useState(true);
+  const { profile, pantry, shop, nextTrip } = useStore();
   const now = today();
 
   const sorted = useMemo(() => sortPantry(pantry), [pantry]);
@@ -71,38 +69,6 @@ export default function Home() {
       </section>
 
       <WeekWidget />
-
-      <section>
-        <div className="between" style={{ alignItems: 'center', marginBottom: 10 }}>
-          <button type="button" onClick={() => setRecipesOpen(!recipesOpen)} aria-expanded={recipesOpen} style={{ border: 0, background: 'transparent', padding: 0, fontFamily: 'var(--display)', fontSize: 20, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-            My recipes <span style={{ fontFamily: 'var(--body)', fontSize: 14, fontWeight: 700, color: C.muted }}>{recipes.length}</span>
-            {Icon.chevronDown(18, recipesOpen ? 180 : 0)}
-          </button>
-          <div className="row" style={{ gap: 14 }}>
-            <Link to="/recipe/import" className="link">
-              Import
-            </Link>
-            <Link to="/recipe/new" className="link">
-              + New recipe
-            </Link>
-          </div>
-        </div>
-        {recipesOpen ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {recipes.map((r) => (
-              <Link key={r.id} to={`/recipe/${r.id}`} style={{ background: METHOD_STYLE[r.method].bg, border: `1.5px solid ${r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 16, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ flexGrow: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 15, fontWeight: 700 }}>{r.name}</p>
-                  <p style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>
-                    <span style={{ color: C.skyInk, fontWeight: 700 }}>{r.types.join(', ')}</span> · {r.method}
-                  </p>
-                </div>
-                {Icon.chevronRight(18)}
-              </Link>
-            ))}
-          </div>
-        ) : null}
-      </section>
 
     </main>
   );

@@ -104,8 +104,8 @@ function RecipeEdit({ id }: { id?: string }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 24, padding: '14px 16px' }}>
           <TimerDial value={r.mins} onChange={(mins) => set({ mins })} />
           <div>
-            <p style={{ fontFamily: 'var(--display)', fontSize: 40, fontWeight: 800, lineHeight: 1 }}>{r.mins}</p>
-            <p style={{ fontSize: 15, fontWeight: 700, color: C.muted }}>minutes</p>
+            <p style={{ fontFamily: 'var(--display)', fontSize: 36, fontWeight: 600, lineHeight: 1 }}>{r.mins}</p>
+            <p style={{ fontSize: 15, fontWeight: 500, color: C.muted }}>minutes</p>
           </div>
         </div>
       </section>
