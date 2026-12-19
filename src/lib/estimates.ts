@@ -8,6 +8,7 @@ type Row = [RegExp, number, number, number, number, number, number, number?];
 
 const ROWS: Row[] = [
   // ---- specific names first (they contain words like "rice", "egg" or "beef")
+  [/balsamic vinaigrette/, 300, 0.2, 13, 27, 0, 500],
   [/cauliflower rice/, 25, 1.9, 5, 0.3, 2, 30],
   [/rice cake/, 387, 8, 82, 3, 4, 30, 9],
   [/egg roll wrapper|wonton wrapper/, 290, 10, 58, 1.5, 2, 560, 25],
