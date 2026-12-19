@@ -6,7 +6,7 @@ import { longDay, nextWeekday } from '../lib/dates';
 import { lastPrice } from '../lib/planning';
 
 export default function Shop() {
-  const { shop, addShop, toggleShop, removeShop, nextTrip, setNextTrip, receipts } = useStore();
+  const { shop, addShop, toggleShop, removeShop, renameShop, nextTrip, setNextTrip, receipts } = useStore();
   const [text, setText] = useState('');
   const [editing, setEditing] = useState(false);
   const mine = shop.filter((s) => !s.forMeals);
@@ -21,17 +21,31 @@ export default function Shop() {
     setText('');
   };
 
-  const row = (s: ShopItem, accent: string) => (
+  const row = (s: ShopItem, accent: string) =>
+    editing ? (
+      <div key={s.id} className="row" style={{ gap: 8 }}>
+        <input
+          className="field"
+          aria-label={`Rename ${s.name}`}
+          defaultValue={s.name}
+          onBlur={(e) => {
+            const v = e.target.value.trim();
+            if (v && v !== s.name) renameShop(s.id, v);
+            else e.target.value = s.name;
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          style={{ height: 40, borderRadius: 12, fontSize: 15, flexGrow: 1 }}
+        />
+        <button type="button" aria-label={`Remove ${s.name}`} onClick={() => removeShop(s.id)} style={{ width: 32, height: 32, flexShrink: 0, border: 0, borderRadius: 16, background: '#FFC9C9', color: '#9E1C28', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+          {Icon.close(14)}
+        </button>
+      </div>
+    ) : (
     <div key={s.id} className={`check${s.checked ? ' done' : ''}`}>
       <label className="check" style={{ flexGrow: 1 }}>
         <input type="checkbox" checked={s.checked} onChange={() => toggleShop(s.id)} style={{ accentColor: accent }} />
         <span>{s.name}</span>
       </label>
-      {editing ? (
-        <button type="button" aria-label={`Remove ${s.name}`} onClick={() => removeShop(s.id)} style={{ width: 30, height: 30, border: 0, borderRadius: 15, background: C.track, color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-          {Icon.close(14)}
-        </button>
-      ) : null}
     </div>
   );
 
@@ -53,6 +67,8 @@ export default function Shop() {
         </label>
       </p>
 
+      {editing ? <p style={{ marginTop: -8, fontSize: 13, fontWeight: 600, color: C.primaryDark }}>Tap a name to change it, or ✕ to remove it. Tap the pencil when you're done.</p> : null}
+
       <form
         className="row"
         onSubmit={(e) => {
@@ -72,7 +88,7 @@ export default function Shop() {
         <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="between">
             <h2 style={{ fontSize: 17, fontWeight: 800 }}>Added by you</h2>
-            <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>{mine.length} items</p>
+            <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>{mine.length} item{mine.length === 1 ? '' : 's'}</p>
           </div>
           {mine.map((s) => row(s, C.primary))}
           {mine.length === 0 ? <p style={{ fontSize: 14, color: C.muted }}>Add anything you need, anytime.</p> : null}
