@@ -255,3 +255,8 @@ input[type='date'].field::-webkit-date-and-time-value { text-align: left; }
   body, .app, .print-bg { background: #fff !important; }
   .print-card { box-shadow: none !important; }
 }
+
+/* iPhone zooms the page when you tap a text box with text under 16px. Keep every box at 16px there. */
+@supports (-webkit-touch-callout: none) {
+  input, textarea, select { font-size: 16px !important; }
+}

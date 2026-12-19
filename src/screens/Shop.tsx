@@ -58,7 +58,7 @@ export default function Shop() {
             else e.target.value = s.name;
           }}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-          style={{ height: 40, borderRadius: 12, fontSize: 15, flexGrow: 1 }}
+          style={{ height: 40, borderRadius: 12, fontSize: 16, flexGrow: 1 }}
         />
         <button type="button" aria-label={`Remove ${s.name}`} onClick={() => removeShop(s.id)} style={{ width: 32, height: 32, flexShrink: 0, border: 0, borderRadius: 16, background: '#FFC9C9', color: '#9E1C28', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
           {Icon.close(14)}

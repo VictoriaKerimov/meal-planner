@@ -111,7 +111,7 @@ export default function AlmostDone() {
                     onChange={(e) => setEdits({ ...edits, [l.key]: e.target.value })}
                     onBlur={() => setEditingKey(null)}
                     onKeyDown={(e) => e.key === 'Enter' && setEditingKey(null)}
-                    style={{ height: 40, borderRadius: 12, fontSize: 15, flexGrow: 1 }}
+                    style={{ height: 40, borderRadius: 12, fontSize: 16, flexGrow: 1 }}
                   />
                 ) : (
                   <button type="button" aria-label={`Edit ${l.key}`} onClick={() => setEditingKey(l.key)} style={{ flexGrow: 1, textAlign: 'left', background: 'transparent', border: 0, padding: '4px 0', fontSize: 15, fontWeight: 500, color: C.ink, lineHeight: 1.4, textDecoration: off[l.key] ? 'line-through' : 'none' }}>
