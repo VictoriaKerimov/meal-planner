@@ -76,18 +76,18 @@ export default function LibraryCollection() {
               onOpen={() => setOpen(l)}
               action={
                 have ? (
-                  <span aria-label={`${l.name} is in My recipes`} style={{ height: 34, padding: '0 10px', borderRadius: 17, background: 'rgba(255,255,255,0.22)', color: '#fff', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center' }}>
+                  <span aria-label={`${l.name} is in My recipes`} style={{ height: 34, padding: '0 10px', borderRadius: 17, background: 'rgba(255,255,255,0.7)', color: C.primaryDark, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center' }}>
                     ✓
                   </span>
                 ) : (
-                  <button type="button" aria-label={`Add ${l.name} to My recipes`} onClick={() => addOne(l)} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#fff', color: C.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                  <button type="button" aria-label={`Add ${l.name} to My recipes`} onClick={() => addOne(l)} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: C.primary, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
                     {Icon.plus(18)}
                   </button>
                 )
               }
             >
               <span style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.15 }}>{l.name}</span>
-              <span style={{ fontSize: 12, fontWeight: 600, opacity: 0.9 }}>{l.types.join(', ')}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: C.skyInk }}>{l.types.join(', ')}</span>
               <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                 {chip(l.method, METHOD_STYLE[l.method].bg, METHOD_INK[l.method])}
                 <span style={{ fontSize: 12, fontWeight: 700 }}>{l.mins} min</span>

@@ -74,12 +74,12 @@ export default function RecipeLibrary() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {shown.map((c) => (
-          <FoodCard key={c.id} photo={COVER_PHOTOS[c.id]} height={150} onOpen={() => nav(`/recipe/library/${c.id}`)} action={<span style={{ color: '#fff' }}>{Icon.chevronRight(20)}</span>}>
+          <FoodCard key={c.id} photo={COVER_PHOTOS[c.id]} height={150} onOpen={() => nav(`/recipe/library/${c.id}`)} action={<span style={{ color: C.ink }}>{Icon.chevronRight(20)}</span>}>
             <span style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 800, lineHeight: 1.1 }}>{c.name}</span>
-            <span style={{ fontSize: 13, fontWeight: 700, opacity: 0.95 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: C.primaryDark }}>
               {c.recipes.length} recipes
             </span>
-            <span style={{ fontSize: 12, fontWeight: 500, opacity: 0.85, lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.blurb}</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: C.muted, lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.blurb}</span>
           </FoodCard>
         ))}
         {shown.length === 0 ? <p style={{ textAlign: 'center', color: C.muted, fontWeight: 600, marginTop: 10 }}>No matches</p> : null}
