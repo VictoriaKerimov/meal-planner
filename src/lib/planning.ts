@@ -2,7 +2,7 @@ import type { DraftPlan, PantryItem, Receipt, Recipe, ShopItem, Unit } from '../
 import { FLAG_COLORS } from '../theme';
 import { addDays, daysBetween, shortDay } from './dates';
 import { guessShelfDays, isLongLasting, sameFood, shoppingName } from './food';
-import { formatQty } from './recipes';
+import { shopLabel } from './packs';
 
 export interface Need {
   name: string;
@@ -41,15 +41,9 @@ export function needsFor(draft: DraftPlan, recipes: Recipe[]): Need[] {
   return out;
 }
 
-/** "Spinach, 6 cup" style label; falls back to "for 3 meals". */
+/** Shopping list line in store terms: "Tomatoes, 2 (you'll use 1½)". */
 export function needLabel(n: Need): string {
-  const units = Object.entries(n.units) as [Unit, number][];
-  if (units.length === 1) {
-    const [unit, qty] = units[0];
-    if (unit === 'each') return `${n.name}, ${Math.ceil(qty - 0.01)}`;
-    if (unit !== 'serving') return `${n.name}, ${formatQty(qty)} ${unit}`;
-  }
-  return `${n.name}, for ${n.meals} meal${n.meals === 1 ? '' : 's'}`;
+  return shopLabel(n.name, n.units, n.meals);
 }
 
 export const findPantry = (pantry: PantryItem[], name: string) => pantry.find((p) => sameFood(p.name, name));
