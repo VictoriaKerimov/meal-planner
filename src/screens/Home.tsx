@@ -5,7 +5,7 @@ import { C, Icon } from '../components/ui';
 import WeekWidget from '../components/WeekWidget';
 import { longDay, today } from '../lib/dates';
 import { isClose, nextPrepDay, prepRange, servingsFrom, whenLabel } from '../lib/prep';
-import { colorMap, sortPantry, soonChip } from '../lib/pantryView';
+import { colorMap, sortPantry, soonChip, stackPantry } from '../lib/pantryView';
 
 export default function Home() {
   const { profile, pantry, shop, nextTrip, prepDates, prepPicks, prepDone, calendar } = useStore();
@@ -21,8 +21,11 @@ export default function Home() {
   }
 
   const sorted = useMemo(() => sortPantry(pantry), [pantry]);
-  const colors = useMemo(() => colorMap(sorted), [sorted]);
-  const soon = sorted.filter((p) => p.expires).slice(0, 16);
+  const stacks = useMemo(() => stackPantry(sorted), [sorted]);
+  const colors = useMemo(() => colorMap(stacks.map((s) => s.item)), [stacks]);
+  const soonStacks = stacks.filter((s) => s.item.expires).slice(0, 16);
+  const soon = soonStacks.map((s) => s.item);
+  const countOf = new Map(soonStacks.map((s) => [s.item.id, s.count]));
 
 
   const listCount = shop.filter((s) => !s.checked).length;
@@ -77,7 +80,7 @@ export default function Home() {
         {soon.length ? (
           <div className="hscroll">
             {soon.map((p) => {
-              const c = soonChip(p, colors.get(p.id)!, now);
+              const c = soonChip(p, colors.get(p.id)!, now, countOf.get(p.id));
               return (
                 <Link key={p.id} to="/pantry" style={{ background: c.bg, color: c.ink, fontSize: 14, fontWeight: 700, padding: '8px 14px', borderRadius: 20, border: c.bg === '#FFFFFF' ? `1.5px solid ${C.lineStrong}` : '1.5px solid transparent', whiteSpace: 'nowrap' }}>
                   {c.text}

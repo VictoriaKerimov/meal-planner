@@ -40,9 +40,9 @@ export function tileDetail(p: PantryItem, now = today()): string {
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 /** Chip colors for Home "Use soon". Red shades only for things about to go bad. */
-export function soonChip(p: PantryItem, color: (typeof FOOD_COLORS)[number], now = today()): { bg: string; ink: string; text: string } {
+export function soonChip(p: PantryItem, color: (typeof FOOD_COLORS)[number], now = today(), count = 1): { bg: string; ink: string; text: string } {
   const n = daysLeft(p, now) ?? 999;
-  const text = `${p.name} · ${leftLabel(p.expires, now)}`;
+  const text = `${p.name}${count > 1 ? ` ×${count}` : ''} · ${leftLabel(p.expires, now)}`;
   if (n < 0) return { bg: '#1A1426', ink: '#FFFFFF', text };
   if (n <= 1) return { bg: '#D63845', ink: '#FFFFFF', text };
   if (n === 2) return { bg: '#FFC9C9', ink: '#9E1C28', text };
@@ -52,4 +52,19 @@ export function soonChip(p: PantryItem, color: (typeof FOOD_COLORS)[number], now
     return { bg: c.bg, ink: c.ink, text };
   }
   return { bg: color.bg, ink: color.ink, text };
+}
+
+/** Same food in the same spot: shown as one tile with a count ("Pasta ×2"). */
+export function stackPantry(sorted: PantryItem[]): { item: PantryItem; count: number }[] {
+  const out: { item: PantryItem; count: number }[] = [];
+  const at = new Map<string, number>();
+  for (const p of sorted) {
+    const k = `${p.location}|${p.name.trim().toLowerCase()}`;
+    const i = at.get(k);
+    if (i === undefined) {
+      at.set(k, out.length);
+      out.push({ item: p, count: 1 });
+    } else out[i].count += 1;
+  }
+  return out;
 }

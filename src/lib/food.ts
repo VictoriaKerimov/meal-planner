@@ -141,9 +141,7 @@ const BASIC_FORMS: [RegExp, string, number?][] = [
   [/^(thick |toasted )?bread slices?(, cubed)?$/i, 'Bread'],
   [/^graham cracker sheets?(, crushed)?$/i, 'Graham crackers'],
   [/^pre-sliced apples$/i, 'Apples'],
-  [/^frozen banana$/i, 'Banana'],
-  // Any pasta shape is one box of pasta on the list, so boxes stack.
-  [/^(dry |cooked )?(pasta|spaghetti|penne|rotini|fusilli|farfalle|elbow macaroni|macaroni)$/i, 'Pasta']
+  [/^frozen banana$/i, 'Banana']
 ];
 
 /** Words describing how food was prepped, dropped from the shopping name. */

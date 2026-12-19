@@ -6,7 +6,7 @@ import PantryItemSheet from '../components/PantryItemSheet';
 import { METHOD_STYLE } from '../theme';
 import { leftLabel, today } from '../lib/dates';
 import { sameFood, type Location } from '../lib/food';
-import { colorMap, isUrgent, sortPantry, tileDetail } from '../lib/pantryView';
+import { colorMap, isUrgent, sortPantry, stackPantry, tileDetail } from '../lib/pantryView';
 
 type Filter = 'All' | Location;
 
@@ -23,10 +23,14 @@ export default function Pantry() {
   const now = today();
 
   const sorted = useMemo(() => sortPantry(pantry), [pantry]);
-  const colors = useMemo(() => colorMap(sorted), [sorted]);
-  const inFilter = sorted.filter((p) => filter === 'All' || p.location === filter);
+  // Matching items (same name, same spot) stack into one tile with a count.
+  const stacks = useMemo(() => stackPantry(sorted), [sorted]);
+  const counts = useMemo(() => new Map(stacks.map((s) => [s.item.id, s.count])), [stacks]);
+  const colors = useMemo(() => colorMap(stacks.map((s) => s.item)), [stacks]);
+  const inFilter = stacks.map((s) => s.item).filter((p) => filter === 'All' || p.location === filter);
   const urgent = inFilter.filter((p) => isUrgent(p, now));
   const tiles = inFilter.filter((p) => !isUrgent(p, now));
+  const times = (id: string) => ((counts.get(id) ?? 1) > 1 ? ` ×${counts.get(id)}` : '');
   const firstUrgent = urgent[0]?.id ?? null;
   const expanded = openId ?? firstUrgent;
 
@@ -120,7 +124,7 @@ export default function Pantry() {
             return (
               <div key={f.id} draggable onDragStart={dragStart(f.id)} style={{ background: '#fff', color: C.ink, borderRadius: 16, overflow: 'hidden', boxShadow: picked === f.id ? `0 0 0 3px ${C.redStrong}` : 'none' }}>
                 <button type="button" onClick={() => setOpenId(on ? '' : f.id)} aria-expanded={on} style={{ width: '100%', border: 0, background: 'transparent', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left' }}>
-                  <span style={{ flexGrow: 1, fontSize: 16, fontWeight: 800 }}>{f.name}</span>
+                  <span style={{ flexGrow: 1, fontSize: 16, fontWeight: 800 }}>{f.name}{times(f.id)}</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: '#C42B38' }}>{leftLabel(f.expires, now)}</span>
                   {Icon.chevronDown(18, on ? 180 : 0)}
                 </button>
@@ -167,10 +171,13 @@ export default function Pantry() {
               onDragStart={dragStart(t.id)}
               onClick={() => setPicked(on ? null : t.id)}
               aria-pressed={on}
-              aria-label={`${t.name}, ${tileDetail(t, now)}${on ? ', selected' : ''}`}
+              aria-label={`${t.name}${times(t.id)}, ${tileDetail(t, now)}${on ? ', selected' : ''}`}
               style={{ background: c.bg, border: `1.5px solid ${c.key === 'white' ? C.lineStrong : 'transparent'}`, boxShadow: on ? `0 0 0 3px ${C.redStrong}` : 'none', borderRadius: 22, padding: 14, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, textAlign: 'left' }}
             >
-              <span style={{ fontFamily: 'var(--display)', fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{t.name}</span>
+              <span style={{ fontFamily: 'var(--display)', fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>
+                {t.name}
+                {times(t.id) ? <span style={{ marginLeft: 6, fontSize: 14, background: c.key === 'white' ? C.lilac : 'rgba(255,255,255,0.75)', borderRadius: 10, padding: '1px 7px', verticalAlign: 'middle' }}>{times(t.id).trim()}</span> : null}
+              </span>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{tileDetail(t, now)}</span>
             </button>
           );
