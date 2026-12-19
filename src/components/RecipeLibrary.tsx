@@ -74,12 +74,11 @@ export default function RecipeLibrary() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         {shown.map((c) => (
-          <FoodCard key={c.id} vertical photo={COVER_PHOTOS[c.id]} height={230} onOpen={() => nav(`/recipe/library/${c.id}`)}>
+          <FoodCard key={c.id} vertical photo={COVER_PHOTOS[c.id]} height={175} onOpen={() => nav(`/recipe/library/${c.id}`)}>
             <span style={{ fontFamily: 'var(--display)', fontSize: 17, fontWeight: 800, lineHeight: 1.1 }}>{c.name}</span>
             <span style={{ fontSize: 13, fontWeight: 700, color: C.primaryDark }}>
               {c.recipes.length} recipes
             </span>
-            <span style={{ fontSize: 12, fontWeight: 500, color: C.muted, lineHeight: 1.25, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.blurb}</span>
           </FoodCard>
         ))}
       </div>
