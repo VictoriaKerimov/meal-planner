@@ -139,7 +139,7 @@ export function shopLabel(name: string, units: Partial<Record<Unit, number>>, me
     // Unknown item: whole ones for counts, otherwise the recipe amount.
     if (!amt.other && amt.each && !amt.cup && !amt.oz) {
       const buy = Math.ceil(amt.each - 0.01);
-      return Math.abs(buy - amt.each) < 0.01 ? `${name}, ${buy}` : `${name}, ${buy} (you'll use ${use})`;
+      return `${name}, ${buy} (you'll use ${use})`;
     }
     return `${name}, ${use}`;
   }
@@ -161,8 +161,7 @@ export function shopLabel(name: string, units: Partial<Record<Unit, number>>, me
 
   if (!pack.label) {
     // Loose items like tomatoes: "Tomatoes, 2 (you'll use 1½)".
-    const exact = amt.each && !amt.cup && !amt.oz && Math.abs(count - amt.each) < 0.01;
-    return exact ? `${name}, ${count}` : `${name}, ${count} (you'll use ${use})`;
+    return `${name}, ${count} (you'll use ${use})`;
   }
   return `${name}, ${pack.label(count)} (you'll use ${use})`;
 }
