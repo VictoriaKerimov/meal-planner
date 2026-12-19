@@ -67,7 +67,13 @@ export const FLAG_COLORS = [
   { color: '#8B70F0', tint: '#ECE6FF' },
   { color: '#E0558C', tint: '#FFDDEA' },
   { color: '#3BB273', tint: '#D5F5E3' },
-  { color: '#4F8BE8', tint: '#DCEBFF' }
+  { color: '#4F8BE8', tint: '#DCEBFF' },
+  { color: '#E2B714', tint: '#FFF4C2' },
+  { color: '#2A9D8F', tint: '#D4F1ED' },
+  { color: '#1D4A94', tint: '#DCE4F5' },
+  { color: '#B14FC5', tint: '#F5E1FA' },
+  { color: '#8BAA2A', tint: '#EEF5D6' },
+  { color: '#5E6B7A', tint: '#E6EAEE' }
 ];
 
 // Pantry food colors, spread so neighbors never match.
