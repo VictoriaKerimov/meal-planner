@@ -1,4 +1,5 @@
 import type { Ingredient, Nutrients, Recipe, Unit } from '../store';
+import { estimateGrams, estimatePer100g } from './estimates';
 
 export const UNITS: Unit[] = ['g', 'oz', 'ml', 'cup', 'tbsp', 'tsp', 'serving', 'each'];
 
@@ -30,22 +31,45 @@ export function formatAmount(i: Pick<Ingredient, 'qty' | 'unit'>): string {
 
 export const ZERO: Nutrients = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sodium: 0 };
 
-export function recipeNutrition(r: Pick<Recipe, 'ingredients'>): { totals: Nutrients; complete: boolean; any: boolean } {
+/**
+ * Totals for one serving. Ingredients without looked-up nutrition use an estimate
+ * from common-food values (see estimates.ts); their names are listed in `estimated`.
+ * `complete` is false only when some ingredient couldn't be counted at all.
+ */
+export function recipeNutrition(r: Pick<Recipe, 'ingredients'>): {
+  totals: Nutrients;
+  complete: boolean;
+  any: boolean;
+  estimated: string[];
+} {
   const totals = { ...ZERO };
   let complete = true;
   let any = false;
+  const estimated: string[] = [];
   for (const ing of r.ingredients) {
-    if (!ing.per100g || !ing.grams) {
+    let per = ing.per100g;
+    let grams = ing.grams;
+    let guessed = false;
+    if (!per) {
+      per = estimatePer100g(ing.name) ?? undefined;
+      guessed = true;
+    }
+    if (!grams) {
+      grams = estimateGrams(ing) ?? undefined;
+      guessed = true;
+    }
+    if (!per || !grams) {
       complete = false;
       continue;
     }
+    if (guessed) estimated.push(ing.name);
     any = true;
-    const k = ing.grams / 100;
+    const k = grams / 100;
     (Object.keys(totals) as (keyof Nutrients)[]).forEach((key) => {
-      totals[key] += (ing.per100g![key] ?? 0) * k;
+      totals[key] += (per![key] ?? 0) * k;
     });
   }
-  return { totals, complete, any };
+  return { totals, complete, any, estimated };
 }
 
 export function costPerServing(r: Pick<Recipe, 'ingredients'>): number | null {

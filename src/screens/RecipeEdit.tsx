@@ -115,7 +115,7 @@ function RecipeEdit({ id }: { id?: string }) {
         {r.ingredients.map((i) => (
           <button key={i.id} type="button" onClick={() => setEditing(i)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 15, background: 'transparent', border: 0, padding: 0, textAlign: 'left' }}>
             <span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              {i.name} <SourceTag source={i.source} />
+              {i.name} <SourceTag source={i.source ?? (nutrition.estimated.includes(i.name) ? 'EST' : undefined)} />
             </span>
             <span style={{ color: C.muted, fontWeight: 500, whiteSpace: 'nowrap' }}>{formatAmount(i)}</span>
           </button>
@@ -162,6 +162,7 @@ function RecipeEdit({ id }: { id?: string }) {
           <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>per serving · % daily value</p>
         </div>
         <NutritionBars totals={nutrition.totals} />
+        {nutrition.estimated.length ? <p style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>Includes estimates for {nutrition.estimated.length === 1 ? '1 ingredient' : `${nutrition.estimated.length} ingredients`}. Tap one to look up exact values.</p> : null}
         {!nutrition.complete && r.ingredients.length ? <p style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>Some ingredients have no nutrition yet. Tap one to look it up.</p> : null}
       </section>
 

@@ -5,9 +5,10 @@ import { uid, type Ingredient, type Unit } from '../store';
 import { GRAMS_PER, UNITS } from '../lib/recipes';
 import { lookupBarcode, searchUSDA, type FoodHit } from '../lib/nutrition';
 
-const SourceTag = ({ source }: { source?: 'USDA' | 'LABEL' }) =>
+const TAG_STYLE = { LABEL: [C.mintInk, C.mint], USDA: [C.skyInk, C.sky], EST: [C.muted, C.track] } as const;
+const SourceTag = ({ source }: { source?: 'USDA' | 'LABEL' | 'EST' }) =>
   source ? (
-    <span style={{ fontSize: 11, fontWeight: 700, color: source === 'LABEL' ? C.mintInk : C.skyInk, background: source === 'LABEL' ? C.mint : C.sky, padding: '2px 6px', borderRadius: 8 }}>{source}</span>
+    <span style={{ fontSize: 11, fontWeight: 700, color: TAG_STYLE[source][0], background: TAG_STYLE[source][1], padding: '2px 6px', borderRadius: 8 }}>{source === 'EST' ? 'estimate' : source}</span>
   ) : null;
 
 export { SourceTag };

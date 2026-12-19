@@ -76,7 +76,7 @@ export default function LibraryCollection() {
               onOpen={() => setOpen(l)}
               action={
                 have ? (
-                  <span aria-label={`${l.name} is in My recipes`} style={{ height: 34, padding: '0 10px', borderRadius: 17, background: 'rgba(255,255,255,0.7)', color: C.primaryDark, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center' }}>
+                  <span aria-label={`${l.name} is in My recipes`} style={{ height: 34, padding: '0 10px', borderRadius: 17, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center' }}>
                     ✓
                   </span>
                 ) : (

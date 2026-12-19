@@ -8,7 +8,7 @@ export default function RecipeExport() {
   const { id } = useParams();
   const recipe = useStore((s) => s.recipes.find((r) => r.id === id));
   if (!recipe) return <main className="screen">Recipe not found.</main>;
-  const { totals } = recipeNutrition(recipe);
+  const { totals, estimated } = recipeNutrition(recipe);
 
   const share = async () => {
     const text = [
@@ -67,7 +67,7 @@ export default function RecipeExport() {
           </div>
           <NutritionBars totals={totals} />
         </section>
-        <p style={{ fontSize: 11, fontWeight: 500, color: C.muted }}>Nutrition from package labels and USDA FoodData Central.</p>
+        <p style={{ fontSize: 11, fontWeight: 500, color: C.muted }}>Nutrition from package labels and USDA FoodData Central{estimated.length ? ', with estimates for some ingredients' : ''}.</p>
       </article>
     </main>
   );
