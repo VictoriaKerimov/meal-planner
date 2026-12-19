@@ -21,7 +21,7 @@ import Prep from './screens/Prep';
 import PrepList from './screens/PrepList';
 
 // Screens that hide the bottom bar (recipe screens and the trip planning steps).
-const NO_NAV = [/^\/recipe/, /^\/scan/, /^\/plan/, /^\/prep/];
+const NO_NAV = [/^\/recipe\//, /^\/scan/, /^\/plan/, /^\/prep/];
 
 function Shell() {
   const { pathname } = useLocation();
