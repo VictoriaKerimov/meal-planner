@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Sheet, C, Icon } from './ui';
 import BarcodeScanner from './BarcodeScanner';
+import ProducePicker from './ProducePicker';
 import { lookupBarcode } from '../lib/nutrition';
 import { pantryFromName, useStore, type PantryItem } from '../store';
 import { looksPrepared, type Location } from '../lib/food';
@@ -19,6 +20,7 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
   const [prepared, setPrepared] = useState(false);
   const [touchedPrep, setTouchedPrep] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -34,6 +36,7 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
     setTouchedPrep(!!item);
     setMsg('');
     setScanning(false);
+    setPicking(false);
   }, [open, item]);
 
   // For new items, guess where it goes and when it goes bad from the name.
@@ -90,17 +93,20 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
 
   return (
     <>
-    <Sheet open={open && !scanning} onClose={onClose} title={item ? 'Edit item' : 'Add to pantry'}>
+    <Sheet open={open && !scanning && !picking} onClose={onClose} title={item ? 'Edit item' : 'Add to pantry'}>
       <label className="stack">
         Name
         <input className="field" value={name} onChange={(e) => onName(e.target.value)} placeholder="Eggs" autoFocus={!item} />
       </label>
       <div className="row">
-        <button type="button" className="chip" onClick={() => setScanning(true)} disabled={busy} style={{ background: C.mint, color: C.mintInk, borderColor: 'transparent' }}>
-          {Icon.barcode(16)} Scan barcode
+        <button type="button" className="chip" onClick={() => setScanning(true)} disabled={busy} style={{ padding: '0 12px', background: C.mint, color: C.mintInk, borderColor: 'transparent' }}>
+          {Icon.barcode(16)} Barcode
+        </button>
+        <button type="button" className="chip" onClick={() => setPicking(true)} style={{ padding: '0 12px', background: C.mint, color: C.mintInk, borderColor: 'transparent' }}>
+          🍓 Produce
         </button>
         {busy ? <div className="spinner" /> : null}
-        <label style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+        <label style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
           Prepared
           <button
             type="button"
@@ -108,9 +114,9 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
             aria-checked={prepared}
             aria-label="Prepared"
             onClick={() => onPrepared(!prepared)}
-            style={{ width: 52, height: 30, borderRadius: 15, border: 0, padding: 3, background: prepared ? C.primary : C.lineStrong, display: 'flex', justifyContent: prepared ? 'flex-end' : 'flex-start', transition: 'background .15s' }}
+            style={{ width: 44, height: 26, borderRadius: 13, border: 0, padding: 3, flexShrink: 0, background: prepared ? C.primary : C.lineStrong, display: 'flex', justifyContent: prepared ? 'flex-end' : 'flex-start', transition: 'background .15s' }}
           >
-            <span style={{ width: 24, height: 24, borderRadius: 12, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+            <span style={{ width: 20, height: 20, borderRadius: 10, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
           </button>
         </label>
       </div>
@@ -164,6 +170,14 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
         </button>
       ) : null}
     </Sheet>
+    <ProducePicker
+      open={open && picking}
+      onClose={() => setPicking(false)}
+      onPick={(n) => {
+        setPicking(false);
+        onName(n);
+      }}
+    />
     {open && scanning ? <BarcodeScanner onCode={onCode} onClose={() => setScanning(false)} /> : null}
     </>
   );
