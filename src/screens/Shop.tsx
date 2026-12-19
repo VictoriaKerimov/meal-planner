@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore, type ShopItem } from '../store';
 import { BackButton, C, Icon } from '../components/ui';
@@ -30,9 +30,19 @@ export default function Shop() {
       );
     });
 
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Read the box itself too: on iPhone, autocorrect can finish the last word
+  // without telling React, so the state can lag behind what's on screen.
   const add = () => {
-    addShop(text);
+    const v = (inputRef.current?.value ?? text).trim() || text.trim();
+    if (!v) {
+      inputRef.current?.focus();
+      return;
+    }
+    addShop(v);
     setText('');
+    if (inputRef.current) inputRef.current.value = '';
+    inputRef.current?.focus();
   };
 
   const row = (s: ShopItem, accent: string) =>
@@ -89,9 +99,9 @@ export default function Shop() {
         }}
       >
         <label style={{ flexGrow: 1, height: 48, background: '#fff', border: `1.5px solid ${C.lineStrong}`, borderRadius: 24, display: 'flex', alignItems: 'center', padding: '0 16px' }}>
-          <input type="text" placeholder="Add something…" aria-label="Add an item" value={text} onChange={(e) => setText(e.target.value)} style={{ border: 0, outline: 'none', background: 'transparent', fontSize: 16, width: '100%' }} />
+          <input ref={inputRef} type="text" enterKeyHint="done" placeholder="Add something…" aria-label="Add an item" value={text} onChange={(e) => setText(e.target.value)} style={{ border: 0, outline: 'none', background: 'transparent', fontSize: 16, width: '100%' }} />
         </label>
-        <button type="submit" aria-label="Add item" style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: C.primary, color: '#fff', fontSize: 24, fontWeight: 700, flexShrink: 0 }}>
+        <button type="submit" aria-label="Add item" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} style={{ touchAction: 'manipulation',  width: 48, height: 48, border: 0, borderRadius: 24, background: C.primary, color: '#fff', fontSize: 24, fontWeight: 700, flexShrink: 0 }}>
           +
         </button>
       </form>
