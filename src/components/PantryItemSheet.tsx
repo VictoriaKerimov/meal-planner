@@ -1,16 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Sheet, C, Icon } from './ui';
 import BarcodeScanner from './BarcodeScanner';
-import ProducePicker from './ProducePicker';
+import ProducePicker, { PRODUCE_INFO } from './ProducePicker';
+import { lastPrice } from '../lib/planning';
+import { sameFood } from '../lib/food';
 import { lookupBarcode } from '../lib/nutrition';
 import { pantryFromName, useStore, type PantryItem } from '../store';
 import { looksPrepared, type Location } from '../lib/food';
 
 const LOCATIONS: Location[] = ['Fridge', 'Freezer', 'Shelf'];
 
+/** "boxes" -> "box", "heads" -> "head", "lb" stays. */
+function singularUnit(u: string): string {
+  if (/(box|bunch|pouch)es$/i.test(u)) return u.replace(/es$/i, '');
+  if (/[^s]s$/i.test(u) && !/^(lbs?|oz)$/i.test(u)) return u.replace(/s$/i, '');
+  return u.replace(/^lbs$/i, 'lb');
+}
+
 /** Add a new pantry item (item = null) or edit one. */
 export default function PantryItemSheet({ open, item, onClose }: { open: boolean; item: PantryItem | null; onClose: () => void }) {
-  const { addPantry, updatePantry, loseIt } = useStore();
+  const { addPantry, updatePantry, loseIt, receipts } = useStore();
   const [name, setName] = useState('');
   const [qty, setQty] = useState('');
   const [location, setLocation] = useState<Location>('Fridge');
@@ -87,7 +96,20 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
     if (!name.trim()) return;
     const data = { name: name.trim(), qty: qty.trim(), location, expires: expires || null, price: price ? Number(price) : null, prepared };
     if (item) updatePantry(item.id, data);
-    else addPantry([{ ...data, addedOn: new Date().toISOString().slice(0, 10) }]);
+    else {
+      // "2" or "2 heads" adds two of them, which stack as one tile with ×2.
+      const m = data.qty.match(/^(\d+)\s*(?:x|×)?\s*(.*)$/i);
+      const n = m ? Math.min(Number(m[1]), 24) : 1;
+      // Weights and sizes ("12 oz", "2 lb", "1 dozen") describe one package, so they don't split.
+      const isSize = m ? /^(oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|l|liters?|fl oz|cups?|gal|gallons?|dozen|ct|count|pk)\b/i.test(m[2].trim()) : false;
+      if (m && n >= 2 && !isSize) {
+        const rest = m[2].trim();
+        const usual = PRODUCE_INFO.find((p) => sameFood(p.name, data.name))?.amount ?? '';
+        const one = rest ? `1 ${singularUnit(rest)}` : usual === '1' ? '' : usual;
+        const addedOn = new Date().toISOString().slice(0, 10);
+        addPantry(Array.from({ length: n }, () => ({ ...data, qty: one, addedOn })));
+      } else addPantry([{ ...data, addedOn: new Date().toISOString().slice(0, 10) }]);
+    }
     onClose();
   };
 
@@ -176,6 +198,12 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
       onPick={(n) => {
         setPicking(false);
         onName(n);
+        // Fill in the usual amount and price: what you last paid, or a typical price.
+        const info = PRODUCE_INFO.find((p) => p.name === n);
+        if (info && !qty.trim()) setQty(info.amount);
+        const paid = lastPrice(receipts, n);
+        const usual = paid ?? info?.price ?? null;
+        if (usual !== null && !price) setPrice(usual.toFixed(2));
       }}
     />
     {open && scanning ? <BarcodeScanner onCode={onCode} onClose={() => setScanning(false)} /> : null}
