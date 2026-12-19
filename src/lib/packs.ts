@@ -46,7 +46,7 @@ const PACKS: [RegExp, Pack][] = [
   [/milk$/i, { label: (n) => (n === 1 ? 'half gallon' : `${n} half gallons`), cup: 8 }],
   [/greek yogurt$/i, { label: sized('32 oz', 'tub'), cup: 4, oz: 32 }],
   [/cottage cheese$/i, { label: sized('16 oz', 'tub'), cup: 2, oz: 16 }],
-  [/^butter$/i, { label: p('lb (4 sticks)', 'lb'), cup: 2, oz: 16 }],
+  [/^butter$/i, { label: (n) => `${n * 4} sticks`, cup: 2, oz: 16 }],
   [/^feta$/i, { label: sized('6 oz', 'container'), cup: 1.5, oz: 6 }],
   [/parmesan$/i, { label: sized('8 oz', 'bag'), cup: 2, oz: 8 }],
   [/^shredded /i, { label: sized('8 oz', 'bag'), cup: 2, oz: 8 }],
