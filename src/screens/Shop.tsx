@@ -67,8 +67,6 @@ export default function Shop() {
         </label>
       </p>
 
-      {editing ? <p style={{ marginTop: -8, fontSize: 13, fontWeight: 600, color: C.primaryDark }}>Tap a name to change it, or ✕ to remove it. Tap the pencil when you're done.</p> : null}
-
       <form
         className="row"
         onSubmit={(e) => {
