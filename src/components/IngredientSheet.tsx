@@ -52,7 +52,7 @@ export default function IngredientSheet({ open, initial, onSave, onDelete, onClo
     try {
       const res = await searchUSDA(name.trim());
       setHits(res);
-      if (!res.length) setMsg('No matches. Try a simpler name, like "spinach".');
+      if (!res.length) setMsg('No matches. Try a simpler name, like "eggs".');
     } catch (e) {
       setMsg((e as Error).message);
     } finally {

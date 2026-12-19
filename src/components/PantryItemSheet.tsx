@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Sheet, C } from './ui';
+import { useCallback, useEffect, useState } from 'react';
+import { Sheet, C, Icon } from './ui';
+import BarcodeScanner from './BarcodeScanner';
+import { lookupBarcode } from '../lib/nutrition';
 import { pantryFromName, useStore, type PantryItem } from '../store';
 import type { Location } from '../lib/food';
 
@@ -14,6 +16,9 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
   const [expires, setExpires] = useState('');
   const [price, setPrice] = useState('');
   const [touchedDate, setTouchedDate] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -23,6 +28,8 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
     setExpires(item?.expires ?? '');
     setPrice(item?.price != null ? item.price.toFixed(2) : '');
     setTouchedDate(!!item);
+    setMsg('');
+    setScanning(false);
   }, [open, item]);
 
   // For new items, guess where it goes and when it goes bad from the name.
@@ -35,6 +42,28 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
     }
   };
 
+  // Scan a package barcode to fill in the name and size.
+  const onCode = useCallback(
+    async (code: string) => {
+      setScanning(false);
+      setBusy(true);
+      setMsg('');
+      try {
+        const f = await lookupBarcode(code);
+        if (!f) setMsg("That barcode isn't in the database. Type the name instead.");
+        else {
+          onName(f.name);
+          if (f.packSize) setQty(f.packSize);
+        }
+      } catch {
+        setMsg("Couldn't look up that barcode.");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [item, touchedDate]
+  );
+
   const save = () => {
     if (!name.trim()) return;
     const data = { name: name.trim(), qty: qty.trim(), location, expires: expires || null, price: price ? Number(price) : null };
@@ -44,14 +73,22 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={item ? 'Edit item' : 'Add to pantry'}>
+    <>
+    <Sheet open={open && !scanning} onClose={onClose} title={item ? 'Edit item' : 'Add to pantry'}>
       <label className="stack">
         Name
-        <input className="field" value={name} onChange={(e) => onName(e.target.value)} placeholder="Spinach" autoFocus={!item} />
+        <input className="field" value={name} onChange={(e) => onName(e.target.value)} placeholder="Eggs" autoFocus={!item} />
       </label>
+      <div className="row">
+        <button type="button" className="chip" onClick={() => setScanning(true)} disabled={busy} style={{ background: C.mint, color: C.mintInk, borderColor: 'transparent' }}>
+          {Icon.barcode(16)} Scan barcode
+        </button>
+        {busy ? <div className="spinner" /> : null}
+      </div>
+      {msg ? <p style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>{msg}</p> : null}
       <label className="stack">
         Amount
-        <input className="field" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1 bag" />
+        <input className="field" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1 dozen" />
       </label>
       <div className="stack" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 700 }}>
         Where
@@ -98,5 +135,7 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
         </button>
       ) : null}
     </Sheet>
+    {open && scanning ? <BarcodeScanner onCode={onCode} onClose={() => setScanning(false)} /> : null}
+    </>
   );
 }

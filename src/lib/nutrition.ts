@@ -11,6 +11,8 @@ export interface FoodHit {
   brand?: string;
   per100g: Nutrients;
   servingGrams?: number;
+  /** Package size from the label, like "32 oz" (barcode lookups only). */
+  packSize?: string;
   source: 'USDA' | 'LABEL';
 }
 
@@ -76,7 +78,7 @@ export async function searchUSDA(query: string): Promise<FoodHit[]> {
 
 /** Look up a package's Nutrition Facts by barcode (Open Food Facts, free, no key). */
 export async function lookupBarcode(code: string): Promise<FoodHit | null> {
-  const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands,nutriments,serving_quantity`);
+  const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands,nutriments,serving_quantity,quantity`);
   if (!res.ok) return null;
   const data = await res.json();
   if (data.status !== 1 || !data.product) return null;
@@ -88,6 +90,7 @@ export async function lookupBarcode(code: string): Promise<FoodHit | null> {
     name: p.product_name || 'Scanned item',
     brand: p.brands,
     servingGrams: num(p.serving_quantity) || undefined,
+    packSize: typeof p.quantity === 'string' && p.quantity.trim() ? p.quantity.trim() : undefined,
     source: 'LABEL',
     per100g: {
       calories: num(nm['energy-kcal_100g']),
