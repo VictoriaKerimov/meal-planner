@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { BackButton, C } from '../components/ui';
+import { BackButton, C, Icon } from '../components/ui';
 import { today } from '../lib/dates';
 import { useDraft } from '../lib/draft';
 import { joinAnd, lastPrice, needLabel, reviewPlan } from '../lib/planning';
@@ -14,15 +14,16 @@ export default function AlmostDone() {
   const [draft] = useDraft();
   const [bad, setBad] = useState<Record<string, Choice>>({});
   const [listed, setListed] = useState<Record<string, Choice>>({});
+  const [off, setOff] = useState<Record<string, boolean>>({});
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const [editingKey, setEditingKey] = useState<string | null>(null);
   const review = useMemo(() => (draft ? reviewPlan(draft, recipes, pantry, shop, today()) : null), [draft, recipes, pantry, shop]);
   if (!draft || !review) return null;
 
-  const items = [
-    ...review.toBuy.map(needLabel),
-    ...review.goingBad.filter((g) => bad[g.need.name] === 'add').map((g) => needLabel(g.need)),
-    ...review.onList.filter((o) => listed[o.need.name] === 'add').map((o) => needLabel(o.need))
-  ];
-  const names = [...review.toBuy, ...review.goingBad.filter((g) => bad[g.need.name] === 'add').map((g) => g.need), ...review.onList.filter((o) => listed[o.need.name] === 'add').map((o) => o.need)].map((n) => n.name);
+  const wanted = [...review.toBuy, ...review.goingBad.filter((g) => bad[g.need.name] === 'add').map((g) => g.need), ...review.onList.filter((o) => listed[o.need.name] === 'add').map((o) => o.need)];
+  const lines = wanted.map((n) => ({ key: n.name, label: edits[n.name] ?? needLabel(n) }));
+  const items = lines.filter((l) => !off[l.key]).map((l) => l.label.trim()).filter(Boolean);
+  const names = wanted.filter((n) => !off[n.name]).map((n) => n.name);
   const prices = names.map((n) => lastPrice(receipts, n)).filter((p): p is number => p !== null);
   const estimate = prices.length ? prices.reduce((a, b) => a + b, 0) : null;
 
@@ -96,12 +97,35 @@ export default function AlmostDone() {
           </h2>
           {estimate ? <p style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 800 }}>~${Math.round(estimate)}{prices.length < names.length ? '+' : ''}</p> : null}
         </div>
-        {items.length ? (
-          <ul style={{ margin: 0, paddingLeft: 20, fontSize: 15, fontWeight: 500, lineHeight: 1.55 }}>
-            {items.map((i) => (
-              <li key={i}>{i}</li>
+        {lines.length ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {lines.map((l) => (
+              <div key={l.key} className="row" style={{ gap: 10, opacity: off[l.key] ? 0.5 : 1 }}>
+                <input type="checkbox" aria-label={`Add ${l.key}`} checked={!off[l.key]} onChange={() => setOff({ ...off, [l.key]: !off[l.key] })} style={{ width: 22, height: 22, flexShrink: 0, accentColor: '#1E7A4C' }} />
+                {editingKey === l.key ? (
+                  <input
+                    className="field"
+                    autoFocus
+                    aria-label={`Edit ${l.key}`}
+                    value={l.label}
+                    onChange={(e) => setEdits({ ...edits, [l.key]: e.target.value })}
+                    onBlur={() => setEditingKey(null)}
+                    onKeyDown={(e) => e.key === 'Enter' && setEditingKey(null)}
+                    style={{ height: 40, borderRadius: 12, fontSize: 15, flexGrow: 1 }}
+                  />
+                ) : (
+                  <button type="button" aria-label={`Edit ${l.key}`} onClick={() => setEditingKey(l.key)} style={{ flexGrow: 1, textAlign: 'left', background: 'transparent', border: 0, padding: '4px 0', fontSize: 15, fontWeight: 500, color: C.ink, lineHeight: 1.4, textDecoration: off[l.key] ? 'line-through' : 'none' }}>
+                    {l.label}
+                  </button>
+                )}
+                {editingKey === l.key ? null : (
+                  <button type="button" aria-label={`Edit ${l.key}`} onClick={() => setEditingKey(l.key)} style={{ width: 30, height: 30, flexShrink: 0, border: 0, borderRadius: 15, background: 'rgba(255,255,255,0.7)', color: '#1E7A4C', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                    {Icon.pencil(14)}
+                  </button>
+                )}
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
           <p style={{ fontSize: 14 }}>Nothing new to buy for these meals.</p>
         )}

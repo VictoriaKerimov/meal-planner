@@ -9,6 +9,8 @@ import { formatQty } from './recipes';
 interface Pack {
   /** Text for n packs, like "1 dozen" or "2 heads". Leave out for loose items ("Tomatoes, 2"). */
   label?: (n: number) => string;
+  /** Fresh produce bought by eye: just say how much the meals use. */
+  produce?: boolean;
   each?: number;
   cup?: number;
   oz?: number;
@@ -23,13 +25,13 @@ const PACKS: [RegExp, Pack][] = [
   [/^eggs?$/i, { label: p('dozen', 'dozen'), each: 12 }],
   // Loose produce: buy whole ones. Cups say about how much one gives you.
   [/^(roma )?tomato(es)?$/i, { each: 1, cup: 1 }],
-  [/^cherry tomatoes$/i, { label: sized('10 oz', 'pack'), each: 25, cup: 2 }],
+  [/^cherry tomatoes$/i, { produce: true }],
   [/^cucumbers?$/i, { each: 1, cup: 1.5 }],
   [/^(red |yellow |white )?onions?$/i, { each: 1, cup: 1 }],
-  [/^green onions?$/i, { label: p('bunch', 'bunches'), each: 6, cup: 0.75 }],
+  [/^green onions?$/i, { produce: true }],
   [/^carrots?$/i, { each: 1, cup: 0.5 }],
-  [/^baby carrots$/i, { label: sized('1 lb', 'bag'), cup: 3.5, oz: 16 }],
-  [/^celery$/i, { label: p('bunch', 'bunches'), each: 8, cup: 6 }],
+  [/^baby carrots$/i, { produce: true }],
+  [/^celery$/i, { produce: true }],
   [/^apples?$/i, { each: 1, cup: 1.25 }],
   [/^bananas?$/i, { each: 1, cup: 1 }],
   [/^avocados?$/i, { each: 1, cup: 0.75 }],
@@ -37,11 +39,11 @@ const PACKS: [RegExp, Pack][] = [
   [/^lemons?$/i, { each: 1 }],
   [/^romaine$/i, { label: p('head', 'heads'), cup: 6, each: 1 }],
   [/^(iceberg |butter )?lettuce$/i, { label: p('head', 'heads'), cup: 6, each: 1 }],
-  [/^strawberries$/i, { label: sized('1 lb', 'container'), cup: 3.5, oz: 16, each: 20 }],
-  [/^(raspberries|blackberries|blueberries)$/i, { label: sized('6 oz', 'container'), cup: 1.25, oz: 6 }],
-  [/^(red |green )?grapes$/i, { label: sized('2 lb', 'bag'), cup: 6, oz: 32 }],
-  [/^(frozen strawberries|mixed berries|frozen .*)$/i, { label: sized('16 oz', 'bag'), cup: 3.5, oz: 16 }],
-  [/^pineapple chunks$/i, { label: sized('16 oz', 'container'), cup: 2.5, oz: 16 }],
+  [/^strawberries$/i, { produce: true }],
+  [/^(raspberries|blackberries|blueberries|mixed berries)$/i, { produce: true }],
+  [/^(red |green )?grapes$/i, { produce: true }],
+  [/^frozen .*$/i, { label: sized('16 oz', 'bag'), cup: 3.5, oz: 16 }],
+  [/^pineapple chunks$/i, { produce: true }],
   // Dairy
   [/milk$/i, { label: (n) => (n === 1 ? 'half gallon' : `${n} half gallons`), cup: 8 }],
   [/greek yogurt$/i, { label: sized('32 oz', 'tub'), cup: 4, oz: 32 }],
@@ -131,6 +133,7 @@ export function shopLabel(name: string, units: Partial<Record<Unit, number>>, me
   const pack = PACKS.find(([re]) => re.test(name))?.[1];
   const use = useText(units, meals);
   const amt = toFamily(units);
+  if (pack?.produce) return `${name} (you'll use ${use})`;
 
   if (!pack) {
     // Unknown item: whole ones for counts, otherwise the recipe amount.
