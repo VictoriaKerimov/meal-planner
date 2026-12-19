@@ -218,5 +218,11 @@ export const LIB_PHOTOS: Record<string, string> = {
   'apple-salad': "food/waldorfsalat.jpg",
   'greek-salad': "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Cucumber_Salad_%2830974695127%29.jpg/330px-Cucumber_Salad_%2830974695127%29.jpg",
   'italian-salad': "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Chef_Salad.JPG/330px-Chef_Salad.JPG",
+  'beef-buckwheat-bowl': "food/jiroufan.jpg",
+  'beef-onion-buckwheat-bowl': "food/jiroufan.jpg",
+  'meatball-buckwheat-bowl': "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Soup_with_meatballs-01.jpg/330px-Soup_with_meatballs-01.jpg",
+  'beef-carrot-buckwheat-bowl': "food/jiroufan.jpg",
+  'beef-buckwheat-skillet': "food/jiroufan.jpg",
+  'egg-cheese-buckwheat-bowl': "food/meshi-001.jpg",
 };
 export const COVER_PHOTOS: Record<string, string> = { 'easy-american': "food/cobb-salad-2c-15-october-2010.jpg", 'vickys-faves': "food/reddot-burger.jpg" };
