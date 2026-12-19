@@ -224,5 +224,6 @@ export const LIB_PHOTOS: Record<string, string> = {
   'beef-carrot-buckwheat-bowl': "food/jiroufan.jpg",
   'beef-buckwheat-skillet': "food/jiroufan.jpg",
   'egg-cheese-buckwheat-bowl': "food/meshi-001.jpg",
+  'cucumber-salad': "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Cucumber_Salad_%2830974695127%29.jpg/330px-Cucumber_Salad_%2830974695127%29.jpg",
 };
 export const COVER_PHOTOS: Record<string, string> = { 'easy-american': "food/cobb-salad-2c-15-october-2010.jpg", 'vickys-faves': "food/reddot-burger.jpg" };
