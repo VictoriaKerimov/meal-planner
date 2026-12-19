@@ -100,15 +100,21 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
           {Icon.barcode(16)} Scan barcode
         </button>
         {busy ? <div className="spinner" /> : null}
+        <label style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+          Prepared
+          <button
+            type="button"
+            role="switch"
+            aria-checked={prepared}
+            aria-label="Prepared"
+            onClick={() => onPrepared(!prepared)}
+            style={{ width: 52, height: 30, borderRadius: 15, border: 0, padding: 3, background: prepared ? C.primary : C.lineStrong, display: 'flex', justifyContent: prepared ? 'flex-end' : 'flex-start', transition: 'background .15s' }}
+          >
+            <span style={{ width: 24, height: 24, borderRadius: 12, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+          </button>
+        </label>
       </div>
       {msg ? <p style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>{msg}</p> : null}
-      <div className="row" role="group" aria-label="Prepared or not">
-        {[false, true].map((v) => (
-          <button key={String(v)} type="button" className="chip" aria-pressed={prepared === v} onClick={() => onPrepared(v)} style={prepared === v ? { background: C.primary, color: '#fff', borderColor: C.primary } : undefined}>
-            {v ? 'Prepared' : 'Not prepared'}
-          </button>
-        ))}
-      </div>
       <label className="stack">
         Amount
         <input className="field" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1 dozen" />

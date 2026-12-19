@@ -4,6 +4,7 @@ import { useStore, type ShopItem } from '../store';
 import { BackButton, C, Icon } from '../components/ui';
 import { longDay, nextWeekday } from '../lib/dates';
 import { lastPrice } from '../lib/planning';
+import { AISLES, aisleFor } from '../lib/food';
 
 export default function Shop() {
   const { shop, addShop, toggleShop, removeShop, renameShop, nextTrip, setNextTrip, receipts } = useStore();
@@ -15,6 +16,19 @@ export default function Shop() {
 
   const known = shop.map((s) => lastPrice(receipts, s.name)).filter((p): p is number => p !== null);
   const estimate = known.length ? known.reduce((a, b) => a + b, 0) : null;
+
+  // Group a list by store section, in walking order, with a small header for each.
+  const byAisle = (list: ShopItem[], accent: string) =>
+    AISLES.map((a) => {
+      const inA = list.filter((s) => aisleFor(s.name) === a);
+      if (!inA.length) return null;
+      return (
+        <div key={a} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted, marginTop: 2 }}>{a}</p>
+          {inA.map((s) => row(s, accent))}
+        </div>
+      );
+    });
 
   const add = () => {
     addShop(text);
@@ -88,7 +102,7 @@ export default function Shop() {
             <h2 style={{ fontSize: 17, fontWeight: 800 }}>Added by you</h2>
             <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>{mine.length} item{mine.length === 1 ? '' : 's'}</p>
           </div>
-          {mine.map((s) => row(s, C.primary))}
+          {byAisle(mine, C.primary)}
           {mine.length === 0 ? <p style={{ fontSize: 14, color: C.muted }}>Add anything you need, anytime.</p> : null}
         </div>
         {planned ? (
@@ -96,7 +110,7 @@ export default function Shop() {
             <div aria-hidden="true" style={{ borderTop: '2px dashed #CFC4F0' }} />
             <div style={{ background: C.mint, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 9 }}>
               <h2 style={{ fontSize: 15, fontWeight: 800 }}>For your meals</h2>
-              {forMeals.map((s) => row(s, '#1E7A4C'))}
+              {byAisle(forMeals, '#1E7A4C')}
             </div>
           </>
         ) : null}

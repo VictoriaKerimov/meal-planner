@@ -43,10 +43,10 @@ const RULES: Rule[] = [
   { words: ['bread', 'bagel', 'bun', 'roll', 'pita', 'naan'], days: 6, where: 'Shelf', cat: 'Rice, grains & cans' },
   { words: ['tortilla', 'wrap'], days: 14, where: 'Fridge', cat: 'Rice, grains & cans' },
   { words: ['rice', 'pasta', 'spaghetti', 'penne', 'rotini', 'macaroni', 'elbows', 'linguine', 'fettuccine', 'farfalle', 'rigatoni', 'ziti', 'lasagna', 'orzo', 'shells', 'buckwheat', 'quinoa', 'oats', 'oatmeal', 'flour', 'noodle', 'couscous', 'cereal', 'cheerios', 'granola'], days: 180, where: 'Shelf', cat: 'Rice, grains & cans' },
-  { words: ['canned', 'beans', 'chickpea', 'lentil', 'soup', 'tuna', 'broth', 'sauce', 'tomato paste'], days: 365, where: 'Shelf', cat: 'Rice, grains & cans' },
+  { words: ['canned', 'beans', 'chickpea', 'lentil', 'soup', 'tuna', 'broth', 'sauce', 'marinara', 'tomato paste'], days: 365, where: 'Shelf', cat: 'Rice, grains & cans' },
   { words: ['chips', 'cracker', 'cookie', 'pretzel', 'popcorn', 'chocolate', 'candy', 'bar', 'nuts', 'almond', 'peanut', 'trail mix'], days: 90, where: 'Shelf', cat: 'Snacks' },
   { words: ['juice', 'soda', 'water', 'seltzer', 'coffee', 'tea', 'kombucha'], days: 120, where: 'Shelf', cat: 'Drinks' },
-  { words: ['oil', 'vinegar', 'honey', 'syrup', 'salt', 'spice', 'ketchup', 'mustard', 'mayo', 'dressing', 'hot sauce', 'soy sauce', 'peanut butter', 'jam', 'sugar'], days: 365, where: 'Shelf', cat: 'Other' }
+  { words: ['oil', 'vinegar', 'honey', 'syrup', 'salt', 'spice', 'ketchup', 'mustard', 'mayo', 'dressing', 'hot sauce', 'soy sauce', 'peanut butter', 'jam', 'sugar', 'vinaigrette', 'cinnamon', 'vanilla', 'baking', 'seasoning', 'powder', 'glaze'], days: 365, where: 'Shelf', cat: 'Other' }
 ];
 
 const DEFAULT: Rule = { words: [], days: 10, where: 'Fridge', cat: 'Other' };
@@ -85,6 +85,40 @@ export function guessLocation(name: string): Location {
 
 export function guessCategory(name: string): Category {
   return ruleFor(name).cat;
+}
+
+/** Store sections, in the order you'd walk a typical grocery store. */
+export const AISLES = ['Produce', 'Meat & fish', 'Dairy & eggs', 'Bread', 'Grains, pasta & cereal', 'Canned & jarred', 'Snacks', 'Sauces, spices & baking', 'Frozen', 'Drinks', 'Household', 'Other'] as const;
+export type Aisle = (typeof AISLES)[number];
+
+/** Which store section a shopping list line belongs to ("Eggs, 1 dozen (you'll use 2)" -> Dairy & eggs). */
+export function aisleFor(line: string): Aisle {
+  const name = line.split(/[,(]/)[0];
+  const n = normalize(name);
+  const has = (...w: string[]) => w.some((x) => new RegExp('\\b' + x).test(n));
+  if (has('frozen', 'ice cream')) return 'Frozen';
+  const r = ruleFor(name);
+  if (r === DEFAULT) return 'Other';
+  switch (r.cat) {
+    case 'Produce':
+      return 'Produce';
+    case 'Protein':
+      return has('egg') ? 'Dairy & eggs' : 'Meat & fish';
+    case 'Dairy':
+      return 'Dairy & eggs';
+    case 'Rice, grains & cans':
+      if (has('bread', 'bagel', 'bun', 'roll', 'pita', 'naan', 'tortilla', 'wrap')) return 'Bread';
+      if (has('canned', 'beans', 'chickpea', 'lentil', 'soup', 'tuna', 'broth', 'sauce', 'tomato paste')) return 'Canned & jarred';
+      return 'Grains, pasta & cereal';
+    case 'Snacks':
+      return 'Snacks';
+    case 'Drinks':
+      return 'Drinks';
+    case 'Household':
+      return 'Household';
+    default:
+      return has('hummus', 'salsa', 'guacamole', 'pesto') ? 'Produce' : 'Sauces, spices & baking';
+  }
 }
 
 export function isHousehold(name: string): boolean {
