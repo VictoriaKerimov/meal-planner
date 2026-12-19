@@ -117,3 +117,48 @@ export function tidyName(raw: string): string {
   const s = raw.replace(/\s+/g, ' ').trim().toLowerCase();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+// ---- Shopping list names ----------------------------------------------------
+
+/** Things that never go on a shopping list. */
+const NOT_BOUGHT = /^(water|hot water|cold water|warm water|boiling water|ice|ice cubes|crushed ice)$/i;
+
+/** Prepared forms that become a different store item: [pattern, store name, amount factor]. */
+const BASIC_FORMS: [RegExp, string, number?][] = [
+  [/^(hard[- ]boiled|soft[- ]boiled|boiled|poached|scrambled|fried|beaten) eggs?$|^eggs?$|^egg (yolks?|whites?)$/i, 'Eggs'],
+  [/^cooked (lean )?ground beef/i, 'Lean ground beef (93/7)', 1.3],
+  [/^(cooked|steamed) (white )?rice$/i, 'White rice', 1 / 3],
+  [/^cooked buckwheat$/i, 'Buckwheat groats', 0.4],
+  [/^cooked bacon/i, 'Bacon'],
+  [/^bacon slices?$/i, 'Bacon'],
+  [/^cooked sausage links?$/i, 'Sausage links'],
+  [/^cooked (pasta|spaghetti|noodles)$/i, 'Pasta', 0.5],
+  [/^(chopped|shredded) romaine$|^romaine (leaves|leaf|hearts?)$/i, 'Romaine'],
+  [/^lettuce (leaf|leaves)$/i, 'Lettuce'],
+  [/^butter lettuce leaves$/i, 'Butter lettuce'],
+  [/^cooked shrimp$/i, 'Cooked shrimp'],
+  [/^(chopped |diced )?tomato(es)?$|^tomato slices$|^diced tomatoes$/i, 'Tomatoes'],
+  [/^(thick |toasted )?bread slices?(, cubed)?$/i, 'Bread'],
+  [/^graham cracker sheets?(, crushed)?$/i, 'Graham crackers'],
+  [/^pre-sliced apples$/i, 'Apples'],
+  [/^frozen banana$/i, 'Banana']
+];
+
+/** Words describing how food was prepped, dropped from the shopping name. */
+const PREP_WORDS = /^(chopped|diced|sliced|halved|cubed|crushed|melted|softened|beaten|toasted|minced|mashed|cooked|peeled|grated|quartered)\s+/i;
+const PREP_TAIL = /,\s*(sliced|diced|chopped|halved|cubed|crushed|melted|softened|drained|rinsed|mashed|peeled|cooked|in the husk|at room temperature)$/i;
+
+/**
+ * The plain store name for a recipe ingredient ("Hard-boiled eggs" -> "Eggs"),
+ * or null for things you don't buy, like water. `factor` turns a cooked amount
+ * into a raw one (1 cup cooked rice is about 1/3 cup dry).
+ */
+export function shoppingName(name: string): { name: string; factor: number } | null {
+  const n = name.trim();
+  if (NOT_BOUGHT.test(n)) return null;
+  for (const [re, store, factor] of BASIC_FORMS) if (re.test(n)) return { name: store, factor: factor ?? 1 };
+  let s = n.replace(PREP_TAIL, '');
+  while (PREP_WORDS.test(s)) s = s.replace(PREP_WORDS, '');
+  s = s.trim();
+  return { name: s.charAt(0).toUpperCase() + s.slice(1), factor: 1 };
+}

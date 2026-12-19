@@ -1,7 +1,7 @@
 import type { DraftPlan, PantryItem, Receipt, Recipe, ShopItem, Unit } from '../store';
 import { FLAG_COLORS } from '../theme';
 import { addDays, daysBetween, shortDay } from './dates';
-import { guessShelfDays, isLongLasting, sameFood } from './food';
+import { guessShelfDays, isLongLasting, sameFood, shoppingName } from './food';
 import { formatQty } from './recipes';
 
 export interface Need {
@@ -23,12 +23,14 @@ export function needsFor(draft: DraftPlan, recipes: Recipe[]): Need[] {
       const r = byId.get(rid);
       if (!r) continue;
       for (const ing of r.ingredients) {
-        let n = out.find((x) => sameFood(x.name, ing.name));
+        const shop = shoppingName(ing.name);
+        if (!shop) continue;
+        let n = out.find((x) => sameFood(x.name, shop.name));
         if (!n) {
-          n = { name: ing.name, units: {}, meals: 0, firstDay: day, lastDay: day, recipeIds: [] };
+          n = { name: shop.name, units: {}, meals: 0, firstDay: day, lastDay: day, recipeIds: [] };
           out.push(n);
         }
-        n.units[ing.unit] = (n.units[ing.unit] ?? 0) + ing.qty;
+        n.units[ing.unit] = (n.units[ing.unit] ?? 0) + ing.qty * shop.factor;
         n.meals += 1;
         n.firstDay = Math.min(n.firstDay, day);
         n.lastDay = Math.max(n.lastDay, day);
@@ -71,8 +73,10 @@ export function goingBadFlags(draft: DraftPlan, recipes: Recipe[], pantry: Pantr
   for (const r of recipes) {
     if (!picked.has(r.id)) continue;
     for (const ing of r.ingredients) {
-      let n = needs.find((x) => sameFood(x.name, ing.name));
-      if (!n) needs.push((n = { name: ing.name, recipeIds: [] }));
+      const shop = shoppingName(ing.name);
+      if (!shop) continue;
+      let n = needs.find((x) => sameFood(x.name, shop.name));
+      if (!n) needs.push((n = { name: shop.name, recipeIds: [] }));
       if (!n.recipeIds.includes(r.id)) n.recipeIds.push(r.id);
     }
   }
