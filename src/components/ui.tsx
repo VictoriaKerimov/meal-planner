@@ -98,7 +98,7 @@ export function BottomNav() {
   );
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, tall }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; tall?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -109,7 +109,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <div className="sheet-wrap">
       <button type="button" className="scrim" aria-label="Close" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-label={title}>
+      {/* tall: keeps its full height while you search, so results stay up top, above the keyboard */}
+      <div className="sheet" role="dialog" aria-label={title} style={tall ? { height: '88dvh' } : undefined}>
         <div className="grab" />
         {title ? <h2 style={{ fontSize: 22, fontWeight: 800 }}>{title}</h2> : null}
         {children}

@@ -20,9 +20,9 @@ export default function ProducePicker({ open, onPick, onClose }: { open: boolean
     onPick(name);
   };
   return (
-    <Sheet open={open} onClose={onClose} title="Produce">
+    <Sheet open={open} onClose={onClose} title="Produce" tall>
       <input className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search fruits and veggies" aria-label="Search produce" />
-      <div className="row" style={{ flexWrap: 'wrap', gap: 8, maxHeight: '45vh', overflowY: 'auto' }}>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 8, alignContent: 'flex-start', flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {list.map((p) => (
           <button key={p} type="button" className="chip" onClick={() => pick(p)} style={{ background: C.mint, color: C.mintInk, borderColor: 'transparent' }}>
             {p}
