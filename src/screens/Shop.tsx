@@ -136,7 +136,7 @@ export default function Shop() {
             setEditing(false);
             setCleared(doneShopping());
           }}
-          style={{ background: C.mint, color: C.mintInk, boxShadow: 'none' }}
+          style={{ background: C.sky, color: C.skyInk, boxShadow: 'none' }}
         >
           Done shopping
         </button>
