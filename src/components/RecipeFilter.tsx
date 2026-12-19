@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { C, Icon, softShadow } from "./ui";
 import { MEAL_TYPES, METHODS, type MealType, type Method } from "../theme";
-import type { Recipe } from "../store";
+import { useStore, type ListFilter, type Recipe, type SortKey } from "../store";
+import { costPerServing, recipeNutrition } from "../lib/recipes";
 
 const toggle = <T,>(list: T[], v: T) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -10,10 +11,33 @@ const opt = (on: boolean, dark: string) =>
     ? { background: dark, color: "#fff", borderColor: dark }
     : { background: "#fff", color: C.ink, borderColor: C.lineStrong };
 
-/** Filter state for recipe lists: meal types + cooking methods (multi-select). */
-export function useRecipeFilter() {
-  const [types, setTypes] = useState<MealType[]>([]);
-  const [methods, setMethods] = useState<Method[]>([]);
+export const SORTS: { key: SortKey; label: string }[] = [
+  { key: "az", label: "A to Z" },
+  { key: "cal", label: "Fewest calories" },
+  { key: "protein", label: "Most protein" },
+  { key: "time", label: "Quickest" },
+  { key: "cost", label: "Cheapest" },
+  { key: "recent", label: "Recently added" },
+];
+
+const NO_FILTER: ListFilter = { types: [], methods: [], sort: "az" };
+
+/**
+ * Filter + sort state for a recipe list. Filters and sort are saved per list (`key`)
+ * and stay on until she turns them off in the menu; the search text doesn't stick.
+ * `order` gives each recipe's position for "Recently added" (higher = newer).
+ */
+export function useRecipeFilter(
+  key: string,
+  order?: (r: Recipe) => number,
+) {
+  const saved = useStore((s) => s.listFilters[key]) ?? NO_FILTER;
+  const setListFilter = useStore((s) => s.setListFilter);
+  const { types, methods } = saved;
+  const sort: SortKey = !order && saved.sort === "recent" ? "az" : saved.sort;
+  const setTypes = (t: MealType[]) => setListFilter(key, { types: t });
+  const setMethods = (m: Method[]) => setListFilter(key, { methods: m });
+  const setSort = (v: SortKey) => setListFilter(key, { sort: v });
   const [q, setQ] = useState("");
   const needle = q.trim().toLowerCase();
   const match = (r: Recipe) =>
@@ -22,7 +46,44 @@ export function useRecipeFilter() {
       r.ingredients.some((i) => i.name.toLowerCase().includes(needle))) &&
     (types.length === 0 || r.types.some((t) => types.includes(t))) &&
     (methods.length === 0 || methods.includes(r.method));
-  return { types, setTypes, methods, setMethods, q, setQ, match };
+  /** A sorted copy. Recipes with no cost sort last for "Cheapest". */
+  const sorted = <T,>(list: T[], get: (x: T) => Recipe): T[] => {
+    const value = (r: Recipe): number => {
+      switch (sort) {
+        case "cal":
+          return recipeNutrition(r).totals.calories;
+        case "protein":
+          return -recipeNutrition(r).totals.protein;
+        case "time":
+          return r.mins || Infinity;
+        case "cost":
+          return costPerServing(r) ?? Infinity;
+        case "recent":
+          return -(order?.(r) ?? 0);
+        default:
+          return 0;
+      }
+    };
+    const withVal = list.map((x) => ({ x, r: get(x), v: value(get(x)) }));
+    withVal.sort(
+      (a, b) =>
+        (sort === "az" ? 0 : a.v - b.v || 0) || a.r.name.localeCompare(b.r.name),
+    );
+    return withVal.map((w) => w.x);
+  };
+  return {
+    types,
+    setTypes,
+    methods,
+    setMethods,
+    sort,
+    setSort,
+    hasRecent: !!order,
+    q,
+    setQ,
+    match,
+    sorted,
+  };
 }
 
 /** One row: Filter button (left) + search field; then removable active chips and the multi-select panel. */
@@ -34,8 +95,9 @@ export default function RecipeFilter({
   count: number;
 }) {
   const [open, setOpen] = useState(false);
-  const { types, setTypes, methods, setMethods } = f;
+  const { types, setTypes, methods, setMethods, sort, setSort } = f;
   const nActive = types.length + methods.length;
+  const sortLabel = SORTS.find((x) => x.key === sort)?.label ?? "A to Z";
   return (
     <>
       <div className="row" style={{ gap: 8 }}>
@@ -89,11 +151,30 @@ export default function RecipeFilter({
           />
         </label>
       </div>
-      {nActive ? (
+      {nActive || sort !== "az" ? (
         <div
           className="row"
           style={{ flexWrap: "wrap", gap: 6, marginTop: -4 }}
         >
+          {sort !== "az" ? (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label={`Sorted by ${sortLabel}. Change sort`}
+              style={{
+                height: 32,
+                padding: "0 10px",
+                border: 0,
+                borderRadius: 16,
+                background: C.butter,
+                color: C.butterInk,
+                fontSize: 13,
+                fontWeight: 700,
+              }}
+            >
+              Sort: {sortLabel}
+            </button>
+          ) : null}
           {types.map((t) => (
             <button
               key={t}
@@ -151,6 +232,35 @@ export default function RecipeFilter({
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <p className="label muted">SORT BY</p>
+            <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+              {SORTS.filter((x) => x.key !== "recent" || f.hasRecent).map(
+                (x) => (
+                  <button
+                    key={x.key}
+                    type="button"
+                    aria-pressed={sort === x.key}
+                    onClick={() => setSort(x.key)}
+                    className="chip"
+                    style={{
+                      height: 34,
+                      fontSize: 13,
+                      ...(sort === x.key
+                        ? {
+                            background: C.butter,
+                            color: C.butterInk,
+                            borderColor: "#E8C94A",
+                          }
+                        : opt(false, C.ink)),
+                    }}
+                  >
+                    {x.label}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <p className="label muted">TYPE OF MEAL</p>
             <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
               {MEAL_TYPES.map((t) => (
@@ -198,6 +308,7 @@ export default function RecipeFilter({
               onClick={() => {
                 setTypes([]);
                 setMethods([]);
+                setSort("az");
               }}
               style={{
                 height: 38,

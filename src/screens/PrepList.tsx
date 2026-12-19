@@ -14,11 +14,11 @@ export default function PrepList() {
   const prepDay = nextPrepDay(prepDates) ?? today();
   const servings = servingsFrom(prepPicks[prepDay] ?? [], prepRange(prepDay, prepDates, calendar), calendar);
   const done = new Set(prepDone[prepDay] ?? []);
-  const f = useRecipeFilter();
+  const f = useRecipeFilter('prep', (r) => recipes.indexOf(r));
   const [open, setOpen] = useState<string | null>(null);
 
   const all = recipes.filter((r) => servings.has(r.id)).sort((a, b) => a.name.localeCompare(b.name));
-  const shown = all.filter(f.match);
+  const shown = f.sorted(all.filter(f.match), (r) => r);
   const nDone = all.filter((r) => done.has(r.id)).length;
   const cur = open ? recipes.find((r) => r.id === open) : undefined;
   const n = cur ? servings.get(cur.id) ?? 1 : 1;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useStore, type Ingredient, type Recipe } from '../store';
 import { BackButton, C, Icon, NutritionBars } from '../components/ui';
@@ -39,6 +39,18 @@ function RecipeEdit({ id }: { id?: string }) {
     }
     return addRecipe(clean);
   };
+
+  // Saved recipes keep every change right away (removing an ingredient, edits, etc.),
+  // so leaving with the back arrow doesn't lose anything.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (existing) persist();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r]);
 
   const save = () => {
     if (persist()) nav(-1);

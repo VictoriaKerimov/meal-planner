@@ -10,11 +10,9 @@ export default function Recipes() {
   const nav = useNavigate();
   const recipes = useStore((s) => s.recipes);
   const [adding, setAdding] = useState(false);
-  const f = useRecipeFilter();
+  const f = useRecipeFilter('recipes', (r) => recipes.indexOf(r));
 
-  const shown = recipes
-    .filter(f.match)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const shown = f.sorted(recipes.filter(f.match), (r) => r);
 
   const choice = (to: string, title: string, sub: string, bg: string) => (
     <button type="button" onClick={() => nav(to)} style={{ border: 0, borderRadius: 18, background: bg, padding: '14px 16px', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10 }}>

@@ -16,7 +16,7 @@ export default function PlanMeals() {
   const nav = useNavigate();
   const recipes = useStore((s) => s.recipes);
   const [draft, update] = useDraft();
-  const f = useRecipeFilter();
+  const f = useRecipeFilter('plan', (r) => recipes.indexOf(r));
 
   if (!draft) return null;
   const counts = draft.counts;
@@ -27,7 +27,7 @@ export default function PlanMeals() {
   };
   const setDays = (days: number) => update({ days, placed: prunePlaced(draft.placed, counts, days), prep: draft.prep.filter((p) => p < days) });
 
-  const shown = recipes.filter(f.match);
+  const shown = f.sorted(recipes.filter(f.match), (r) => r);
   // Snacks don't count toward the meal total.
   const total = recipes.filter((r) => r.types.some((t) => t !== 'Snack')).reduce((s, r) => s + (counts[r.id] ?? 0), 0);
   const lengthLabel = LENGTHS.find((l) => l.days === draft.days)?.label ?? `${draft.days} days`;

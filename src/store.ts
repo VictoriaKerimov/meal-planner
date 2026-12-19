@@ -40,6 +40,13 @@ export interface Recipe {
   steps?: string[];
 }
 
+export type SortKey = 'az' | 'cal' | 'protein' | 'time' | 'cost' | 'recent';
+export interface ListFilter {
+  types: MealType[];
+  methods: Method[];
+  sort: SortKey;
+}
+
 export interface PantryItem {
   id: string;
   name: string;
@@ -113,6 +120,7 @@ interface State {
   prepDates: string[];
   prepPicks: Record<string, string[]>; // prep date -> meal keys 'date|slot|idx' chosen to prep
   prepDone: Record<string, string[]>; // prep date -> recipe ids checked off
+  listFilters: Record<string, ListFilter>; // per recipe list: filters + sort, kept until she clears them
 
   setProfile: (p: Partial<Profile>) => void;
 
@@ -123,6 +131,7 @@ interface State {
   undoLose: (itemId: string) => void;
 
   addRecipe: (r: Omit<Recipe, 'id'>) => string;
+  setListFilter: (key: string, patch: Partial<ListFilter>) => void;
   updateRecipe: (id: string, r: Partial<Recipe>) => void;
   deleteRecipe: (id: string) => void;
 
@@ -176,6 +185,7 @@ export const useStore = create<State>()(
       prepDates: [],
       prepPicks: {},
       prepDone: {},
+      listFilters: {},
 
       setProfile: (p) => set({ profile: { ...get().profile, ...p } }),
 
@@ -203,6 +213,10 @@ export const useStore = create<State>()(
         const id = uid();
         set({ recipes: [...get().recipes, { ...r, id }] });
         return id;
+      },
+      setListFilter: (key, patch) => {
+        const cur = get().listFilters[key] ?? { types: [], methods: [], sort: 'az' };
+        set({ listFilters: { ...get().listFilters, [key]: { ...cur, ...patch } } });
       },
       updateRecipe: (id, r) => set({ recipes: get().recipes.map((x) => (x.id === id ? { ...x, ...r } : x)) }),
       deleteRecipe: (id) => set({ recipes: get().recipes.filter((x) => x.id !== id) }),

@@ -17,14 +17,14 @@ export default function LibraryCollection() {
   const { id } = useParams();
   const col = COLLECTIONS.find((c) => c.id === id) ?? COLLECTIONS[0];
   const { recipes, addRecipe } = useStore();
-  const f = useRecipeFilter();
+  const f = useRecipeFilter('library');
   const [open, setOpen] = useState<LibRecipe | null>(null);
   const [confirm, setConfirm] = useState<string[] | null>(null); // keys picked in the confirm list
   const [toast, setToast] = useState('');
 
   const items = useMemo(() => col.recipes.map((l) => ({ l, asRecipe: { ...fromLibrary(l, () => ''), id: l.key } as Recipe })), [col]);
   const mine = new Set(recipes.map((r) => norm(r.name)));
-  const shown = items.filter((x) => f.match(x.asRecipe)).map((x) => x.l);
+  const shown = f.sorted(items.filter((x) => f.match(x.asRecipe)), (x) => x.asRecipe).map((x) => x.l);
   const notYet = shown.filter((l) => !mine.has(norm(l.name)));
   const filtered = shown.length !== col.recipes.length;
 
