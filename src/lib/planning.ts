@@ -64,7 +64,19 @@ export interface Flag {
 /** Ingredients that will go bad during the trip, and which day. */
 export function goingBadFlags(draft: DraftPlan, recipes: Recipe[], pantry: PantryItem[]): Flag[] {
   const flags: Omit<Flag, 'color' | 'tint'>[] = [];
-  for (const n of needsFor(draft, recipes)) {
+  // Use every meal picked for this trip, placed on the calendar or not, so the
+  // flags show as soon as the calendar opens.
+  const picked = new Set([...Object.keys(draft.counts).filter((id) => (draft.counts[id] ?? 0) > 0), ...Object.values(draft.placed).flat()]);
+  const needs: { name: string; recipeIds: string[] }[] = [];
+  for (const r of recipes) {
+    if (!picked.has(r.id)) continue;
+    for (const ing of r.ingredients) {
+      let n = needs.find((x) => sameFood(x.name, ing.name));
+      if (!n) needs.push((n = { name: ing.name, recipeIds: [] }));
+      if (!n.recipeIds.includes(r.id)) n.recipeIds.push(r.id);
+    }
+  }
+  for (const n of needs) {
     const have = findPantry(pantry, n.name);
     let expires: string | null = null;
     if (have?.expires) expires = have.expires;
