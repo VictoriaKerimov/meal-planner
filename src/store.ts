@@ -141,6 +141,9 @@ interface State {
   addShop: (name: string, forMeals?: boolean) => void;
   toggleShop: (id: string) => void;
   removeShop: (id: string) => void;
+  /** Finished shopping: clear the list and move the next trip out. Returns what was cleared, for Undo. */
+  doneShopping: () => { shop: ShopItem[]; nextTrip: string | null };
+  restoreShop: (saved: { shop: ShopItem[]; nextTrip: string | null }) => void;
   renameShop: (id: string, name: string) => void;
   setNextTrip: (d: string) => void;
 
@@ -232,6 +235,13 @@ export const useStore = create<State>()(
       },
       toggleShop: (id) => set({ shop: get().shop.map((s) => (s.id === id ? { ...s, checked: !s.checked } : s)) }),
       removeShop: (id) => set({ shop: get().shop.filter((s) => s.id !== id) }),
+      doneShopping: () => {
+        const saved = { shop: get().shop, nextTrip: get().nextTrip };
+        const draft = get().draft;
+        set({ shop: [], nextTrip: addDays(today(), draft ? draft.days : 7) });
+        return saved;
+      },
+      restoreShop: (saved) => set({ shop: saved.shop, nextTrip: saved.nextTrip }),
       renameShop: (id, name) => set({ shop: get().shop.map((s) => (s.id === id ? { ...s, name } : s)) }),
       setNextTrip: (d) => set({ nextTrip: d }),
 

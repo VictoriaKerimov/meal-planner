@@ -1,15 +1,17 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore, type ShopItem } from '../store';
-import { BackButton, C, Icon } from '../components/ui';
+import { BackButton, C, Icon, Toast } from '../components/ui';
 import { longDay, nextWeekday } from '../lib/dates';
 import { lastPrice } from '../lib/planning';
 import { AISLES, aisleFor } from '../lib/food';
 
 export default function Shop() {
-  const { shop, addShop, toggleShop, removeShop, renameShop, nextTrip, setNextTrip, receipts } = useStore();
+  const { shop, addShop, toggleShop, removeShop, renameShop, doneShopping, restoreShop, nextTrip, setNextTrip, receipts } = useStore();
   const [text, setText] = useState('');
   const [editing, setEditing] = useState(false);
+  const [cleared, setCleared] = useState<ReturnType<typeof doneShopping> | null>(null);
+  const hideToast = useCallback(() => setCleared(null), []);
   const mine = shop.filter((s) => !s.forMeals);
   const forMeals = shop.filter((s) => s.forMeals);
   const planned = forMeals.length > 0;
@@ -126,6 +128,20 @@ export default function Shop() {
         ) : null}
       </section>
 
+      {shop.length ? (
+        <button
+          type="button"
+          className="big-btn"
+          onClick={() => {
+            setEditing(false);
+            setCleared(doneShopping());
+          }}
+          style={{ background: C.mint, color: C.mintInk, boxShadow: 'none' }}
+        >
+          Done shopping
+        </button>
+      ) : null}
+
       {planned ? (
         <Link to="/plan" className="link" style={{ alignSelf: 'center', color: C.primaryDark }}>
           Change my meal plan
@@ -135,6 +151,16 @@ export default function Shop() {
           {Icon.calendar(20)}Plan meals for this trip
         </Link>
       )}
+      {cleared ? (
+        <Toast
+          text="List cleared for your next trip"
+          onUndo={() => {
+            restoreShop(cleared);
+            setCleared(null);
+          }}
+          onDone={hideToast}
+        />
+      ) : null}
     </main>
   );
 }
