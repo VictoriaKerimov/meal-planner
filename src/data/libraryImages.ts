@@ -214,5 +214,9 @@ export const LIB_PHOTOS: Record<string, string> = {
   'creamy-beef-onion-pasta': "food/tagliatelle-al-rag-c3-b9-28image-modified-29.jpg",
   'cottage-cheese-alfredo-pasta': "food/tagliatelle-al-rag-c3-b9-28image-modified-29.jpg",
   'taco-pasta': "food/tagliatelle-al-rag-c3-b9-28image-modified-29.jpg",
+  'butter-noodles': "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Spaghettoni.jpg/330px-Spaghettoni.jpg",
+  'apple-salad': "food/waldorfsalat.jpg",
+  'greek-salad': "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Cucumber_Salad_%2830974695127%29.jpg/330px-Cucumber_Salad_%2830974695127%29.jpg",
+  'italian-salad': "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Chef_Salad.JPG/330px-Chef_Salad.JPG",
 };
 export const COVER_PHOTOS: Record<string, string> = { 'easy-american': "food/cobb-salad-2c-15-october-2010.jpg", 'vickys-faves': "food/reddot-burger.jpg" };

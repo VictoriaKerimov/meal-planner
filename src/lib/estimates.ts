@@ -104,6 +104,7 @@ const ROWS: Row[] = [
   [/rice cereal/, 380, 7, 87, 1, 1, 600],
   [/microwave rice|cooked rice/, 130, 2.7, 28, 0.3, 0.4, 1],
   [/white rice|rice/, 365, 7, 80, 0.7, 1.3, 5],
+  [/buckwheat groats/, 343, 13, 72, 3.4, 10, 1],
   [/spaghetti|macaroni|pasta|noodle/, 370, 13, 75, 1.5, 3, 6],
   [/flour/, 364, 10, 76, 1, 2.7, 2],
   [/cornstarch/, 381, 0.3, 91, 0.1, 0.9, 9],
