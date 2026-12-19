@@ -1,5 +1,6 @@
 import type { Method } from '../theme';
 import { LIBRARY, type LibRecipe } from './library';
+import { VICKY_FAVES } from './vickyFaves';
 
 /** A recipe library ("database") the user can browse and add from. */
 export interface Collection {
@@ -17,6 +18,13 @@ export const COLLECTIONS: Collection[] = [
     cuisine: 'American',
     blurb: 'Quick classics: no-cook, chopping board, microwave, air fryer',
     recipes: LIBRARY
+  },
+  {
+    id: 'vickys-faves',
+    name: 'Vicky\'s faves 😋',
+    cuisine: 'American',
+    blurb: 'High protein, lower calorie, with a short shared grocery list',
+    recipes: VICKY_FAVES
   }
 ];
 

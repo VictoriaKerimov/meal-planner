@@ -7,6 +7,21 @@ import { GRAMS_PER } from './recipes';
 type Row = [RegExp, number, number, number, number, number, number, number?];
 
 const ROWS: Row[] = [
+  // ---- specific names first (they contain words like "rice", "egg" or "beef")
+  [/cauliflower rice/, 25, 1.9, 5, 0.3, 2, 30],
+  [/rice cake/, 387, 8, 82, 3, 4, 30, 9],
+  [/egg roll wrapper|wonton wrapper/, 290, 10, 58, 1.5, 2, 560, 25],
+  [/protein powder/, 400, 78, 10, 6, 2, 300, 30],
+  [/cheerios/, 376, 12, 74, 6, 10, 500],
+  [/jerky/, 280, 33, 11, 7, 1, 1800],
+  [/broth|stock/, 6, 1, 0.4, 0.2, 0, 340],
+  [/cooked lean ground beef/, 200, 27, 0, 10, 0, 75],
+  [/93\/7|lean ground beef/, 152, 21, 0, 7, 0, 66],
+  [/shrimp/, 99, 24, 0.2, 0.3, 0, 111, 12],
+  [/low-carb tortilla/, 180, 12, 40, 6, 28, 700, 45],
+  [/cocktail sauce/, 100, 1, 23, 0.5, 1, 1200],
+  [/pear/, 57, 0.4, 15, 0.1, 3, 1, 180],
+  [/ginger/, 335, 9, 72, 4, 14, 27],
   // ---- dressings, sauces, condiments (before plain words like "ranch"/"cheese")
   [/thousand island/, 370, 1, 15, 35, 0.8, 950],
   [/caesar dressing/, 540, 2, 3, 58, 0, 1100],
@@ -17,7 +32,7 @@ const ROWS: Row[] = [
   [/teriyaki/, 90, 6, 16, 0, 0, 3800],
   [/soy sauce/, 55, 8, 5, 0.6, 0.8, 5500],
   [/worcestershire/, 80, 0, 20, 0, 0, 1000],
-  [/marinara|pasta sauce/, 50, 1.5, 8, 1.5, 2, 430],
+  [/marinara|pasta sauce|pizza sauce/, 50, 1.5, 8, 1.5, 2, 430],
   [/salsa/, 36, 1.5, 7, 0.2, 2, 700],
   [/ketchup/, 100, 1, 26, 0.1, 0.3, 900],
   [/mayo|mayonnaise/, 680, 1, 1, 75, 0, 630],

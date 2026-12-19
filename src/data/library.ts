@@ -18,7 +18,7 @@ const TYPE: Record<string, MealType> = { B: 'Breakfast', L: 'Lunch', D: 'Dinner'
  * Compact builder. types: letters from B/L/D/S; "X" (sweet treats) is saved as a Snack.
  * ing: "qty|unit|name|grams" joined with ";".
  */
-function r(name: string, types: string, method: Method, mins: number, ing: string, steps: string[]): LibRecipe {
+export function r(name: string, types: string, method: Method, mins: number, ing: string, steps: string[]): LibRecipe {
   const t = types.includes('X') ? (['Snack'] as MealType[]) : [...types].map((c) => TYPE[c]);
   return {
     key: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
@@ -34,11 +34,11 @@ function r(name: string, types: string, method: Method, mins: number, ing: strin
   };
 }
 
-const NC: Method = 'No cook';
-const CH: Method = 'Chopping';
-const MW: Method = 'Microwave';
-const AF: Method = 'Air fryer';
-const ST: Method = 'Stove';
+export const NC: Method = 'No cook';
+export const CH: Method = 'Chopping';
+export const MW: Method = 'Microwave';
+export const AF: Method = 'Air fryer';
+export const ST: Method = 'Stove';
 
 // 100 American classics Victoria approved (2026-12-18). Ingredients follow the
 // standard versions of each dish, scaled to one serving.
