@@ -3,7 +3,7 @@ import { Sheet, C, Icon } from './ui';
 import BarcodeScanner from './BarcodeScanner';
 import { lookupBarcode } from '../lib/nutrition';
 import { pantryFromName, useStore, type PantryItem } from '../store';
-import type { Location } from '../lib/food';
+import { looksPrepared, type Location } from '../lib/food';
 
 const LOCATIONS: Location[] = ['Fridge', 'Freezer', 'Shelf'];
 
@@ -16,6 +16,8 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
   const [expires, setExpires] = useState('');
   const [price, setPrice] = useState('');
   const [touchedDate, setTouchedDate] = useState(false);
+  const [prepared, setPrepared] = useState(false);
+  const [touchedPrep, setTouchedPrep] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -28,18 +30,32 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
     setExpires(item?.expires ?? '');
     setPrice(item?.price != null ? item.price.toFixed(2) : '');
     setTouchedDate(!!item);
+    setPrepared(item?.prepared ?? false);
+    setTouchedPrep(!!item);
     setMsg('');
     setScanning(false);
   }, [open, item]);
 
   // For new items, guess where it goes and when it goes bad from the name.
+  // Everything starts as not prepared unless the name says it's cooked or made.
+  const guess = (v: string, prep: boolean, force = false) => {
+    if (touchedDate && !force) return;
+    const g = pantryFromName(v, null, undefined, prep);
+    setLocation(g.location);
+    setExpires(g.expires ?? '');
+  };
   const onName = (v: string) => {
     setName(v);
-    if (!item && !touchedDate) {
-      const g = pantryFromName(v, null);
-      setLocation(g.location);
-      setExpires(g.expires ?? '');
-    }
+    if (item) return;
+    const prep = touchedPrep ? prepared : looksPrepared(v);
+    if (!touchedPrep) setPrepared(prep);
+    guess(v, prep);
+  };
+  const onPrepared = (prep: boolean) => {
+    setPrepared(prep);
+    setTouchedPrep(true);
+    // Tapping the toggle always resets where it goes and when it goes bad.
+    guess(name, prep, true);
   };
 
   // Scan a package barcode to fill in the name and size.
@@ -61,12 +77,12 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
         setBusy(false);
       }
     },
-    [item, touchedDate]
+    [item, touchedDate, touchedPrep, prepared]
   );
 
   const save = () => {
     if (!name.trim()) return;
-    const data = { name: name.trim(), qty: qty.trim(), location, expires: expires || null, price: price ? Number(price) : null };
+    const data = { name: name.trim(), qty: qty.trim(), location, expires: expires || null, price: price ? Number(price) : null, prepared };
     if (item) updatePantry(item.id, data);
     else addPantry([{ ...data, addedOn: new Date().toISOString().slice(0, 10) }]);
     onClose();
@@ -86,6 +102,13 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
         {busy ? <div className="spinner" /> : null}
       </div>
       {msg ? <p style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>{msg}</p> : null}
+      <div className="row" role="group" aria-label="Prepared or not">
+        {[false, true].map((v) => (
+          <button key={String(v)} type="button" className="chip" aria-pressed={prepared === v} onClick={() => onPrepared(v)} style={prepared === v ? { background: C.primary, color: '#fff', borderColor: C.primary } : undefined}>
+            {v ? 'Prepared' : 'Not prepared'}
+          </button>
+        ))}
+      </div>
       <label className="stack">
         Amount
         <input className="field" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1 dozen" />

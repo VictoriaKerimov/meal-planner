@@ -42,7 +42,7 @@ const RULES: Rule[] = [
   { words: ['hummus', 'salsa', 'guacamole', 'pesto'], days: 7, where: 'Fridge', cat: 'Other' },
   { words: ['bread', 'bagel', 'bun', 'roll', 'pita', 'naan'], days: 6, where: 'Shelf', cat: 'Rice, grains & cans' },
   { words: ['tortilla', 'wrap'], days: 14, where: 'Fridge', cat: 'Rice, grains & cans' },
-  { words: ['rice', 'pasta', 'quinoa', 'oats', 'oatmeal', 'flour', 'noodle', 'couscous', 'cereal', 'granola'], days: 180, where: 'Shelf', cat: 'Rice, grains & cans' },
+  { words: ['rice', 'pasta', 'spaghetti', 'penne', 'rotini', 'macaroni', 'elbows', 'linguine', 'fettuccine', 'farfalle', 'rigatoni', 'ziti', 'lasagna', 'orzo', 'shells', 'buckwheat', 'quinoa', 'oats', 'oatmeal', 'flour', 'noodle', 'couscous', 'cereal', 'cheerios', 'granola'], days: 180, where: 'Shelf', cat: 'Rice, grains & cans' },
   { words: ['canned', 'beans', 'chickpea', 'lentil', 'soup', 'tuna', 'broth', 'sauce', 'tomato paste'], days: 365, where: 'Shelf', cat: 'Rice, grains & cans' },
   { words: ['chips', 'cracker', 'cookie', 'pretzel', 'popcorn', 'chocolate', 'candy', 'bar', 'nuts', 'almond', 'peanut', 'trail mix'], days: 90, where: 'Shelf', cat: 'Snacks' },
   { words: ['juice', 'soda', 'water', 'seltzer', 'coffee', 'tea', 'kombucha'], days: 120, where: 'Shelf', cat: 'Drinks' },
@@ -65,6 +65,14 @@ function ruleFor(name: string): Rule {
     if (r.words.some((w) => new RegExp('\\b' + w).test(n))) return r;
   }
   return DEFAULT;
+}
+
+/** Cooked food and leftovers keep 3 to 4 days in the fridge (USDA). */
+export const PREPARED_DAYS = 4;
+
+/** Names that sound already cooked or made, like "Cooked rice" or "Leftover pasta". */
+export function looksPrepared(name: string): boolean {
+  return /\b(cooked|leftovers?|prepared|homemade|meal prep|rotisserie|hard[- ]?boiled|boiled|baked|roasted|grilled|fried|scrambled)\b/i.test(name);
 }
 
 export function guessShelfDays(name: string): number {

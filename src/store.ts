@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { MealType, Method } from './theme';
 import { MEAL_TYPES } from './theme';
 import type { Category, Location } from './lib/food';
-import { guessCategory, guessLocation, guessShelfDays, isHousehold, isLongLasting } from './lib/food';
+import { guessCategory, guessLocation, guessShelfDays, isHousehold, isLongLasting, looksPrepared, PREPARED_DAYS } from './lib/food';
 import { addDays, today } from './lib/dates';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -55,6 +55,8 @@ export interface PantryItem {
   expires: string | null;
   price: number | null;
   addedOn: string;
+  /** Already cooked or made (leftovers, meal prep). */
+  prepared?: boolean;
 }
 
 export interface WasteEntry {
@@ -156,7 +158,8 @@ interface State {
 }
 
 /** A fresh pantry item built from a bought food name. */
-export function pantryFromName(name: string, price: number | null, bought = today()): Omit<PantryItem, 'id'> {
+export function pantryFromName(name: string, price: number | null, bought = today(), prepared = looksPrepared(name)): Omit<PantryItem, 'id'> {
+  if (prepared) return { name, qty: '', location: 'Fridge', expires: addDays(bought, PREPARED_DAYS), price, addedOn: bought, prepared: true };
   return {
     name,
     qty: '',
