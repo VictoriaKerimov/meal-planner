@@ -7,6 +7,7 @@ import { METHOD_STYLE } from '../theme';
 import { leftLabel, today } from '../lib/dates';
 import { sameFood, type Location } from '../lib/food';
 import { colorMap, isUrgent, sortPantry, stackPantry, tileDetail } from '../lib/pantryView';
+import { AISLES, aisleFor } from '../lib/food';
 
 type Filter = 'All' | Location;
 
@@ -26,10 +27,11 @@ export default function Pantry() {
   // Matching items (same name, same spot) stack into one tile with a count.
   const stacks = useMemo(() => stackPantry(sorted), [sorted]);
   const counts = useMemo(() => new Map(stacks.map((s) => [s.item.id, s.count])), [stacks]);
-  const colors = useMemo(() => colorMap(stacks.map((s) => s.item)), [stacks]);
   const inFilter = stacks.map((s) => s.item).filter((p) => filter === 'All' || p.location === filter);
   const urgent = inFilter.filter((p) => isUrgent(p, now));
-  const tiles = inFilter.filter((p) => !isUrgent(p, now));
+  // Tiles grouped by store section (Produce, Meat & fish, ...), soonest first inside each.
+  const sections = AISLES.map((a) => ({ aisle: a, items: inFilter.filter((p) => !isUrgent(p, now) && aisleFor(p.name) === a) })).filter((g) => g.items.length);
+  const colors = useMemo(() => colorMap([...urgent, ...sections.flatMap((g) => g.items)]), [urgent, sections]);
   const times = (id: string) => ((counts.get(id) ?? 1) > 1 ? ` ×${counts.get(id)}` : '');
   const firstUrgent = urgent[0]?.id ?? null;
   const expanded = openId ?? firstUrgent;
@@ -159,8 +161,11 @@ export default function Pantry() {
         </Link>
       ) : null}
 
-      <div className="grid2">
-        {tiles.map((t) => {
+      {sections.map((g) => (
+        <div key={g.aisle} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted }}>{g.aisle}</p>
+          <div className="grid2">
+            {g.items.map((t) => {
           const c = colors.get(t.id)!;
           const on = picked === t.id;
           return (
@@ -183,6 +188,8 @@ export default function Pantry() {
           );
         })}
       </div>
+        </div>
+      ))}
 
       {pickedItem && !toast ? (
         <div className="toast" style={{ background: '#fff', color: C.ink, border: `1.5px solid ${C.line}` }}>
