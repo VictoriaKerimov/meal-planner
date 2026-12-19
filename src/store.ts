@@ -3,7 +3,8 @@ import { persist } from 'zustand/middleware';
 import type { MealType, Method } from './theme';
 import { MEAL_TYPES } from './theme';
 import type { Category, Location } from './lib/food';
-import { guessCategory, guessLocation, guessShelfDays, isHousehold, isLongLasting, looksPrepared, PREPARED_DAYS } from './lib/food';
+import { guessCategory, guessLocation, guessShelfDays, isHousehold, isLongLasting, looksPrepared, PREPARED_DAYS, shoppingName } from './lib/food';
+import { relabelOldLine } from './lib/packs';
 import { addDays, today } from './lib/dates';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -293,11 +294,19 @@ export const useStore = create<State>()(
     }),
     {
       name: 'meal-planner',
-      version: 2,
+      version: 3,
       // v2: the app no longer ships starter recipes; remove them from phones that got them.
+      // v3: rewrite meal lines already on the shopping list in store sizes ("Tomatoes, 2 (you'll use 1½)").
       migrate: (persisted, version) => {
         const state = persisted as State;
         if (version < 2 && state?.recipes) state.recipes = state.recipes.filter((r) => !OLD_STARTERS.has(r.name));
+        if (version < 3 && state?.shop) {
+          state.shop = state.shop.flatMap((s) => {
+            if (!s.forMeals) return [s];
+            const name = relabelOldLine(s.name, shoppingName);
+            return name === null ? [] : [{ ...s, name }];
+          });
+        }
         return state;
       }
     }

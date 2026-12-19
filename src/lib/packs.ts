@@ -132,14 +132,15 @@ function useText(units: Partial<Record<Unit, number>>, meals: number): string {
 export function shopLabel(name: string, units: Partial<Record<Unit, number>>, meals: number): string {
   const pack = PACKS.find(([re]) => re.test(name))?.[1];
   const use = useText(units, meals);
+  const paren = Object.keys(units).length ? `(you'll use ${use})` : `(for ${use})`;
   const amt = toFamily(units);
-  if (pack?.produce) return `${name} (you'll use ${use})`;
+  if (pack?.produce) return `${name} ${paren}`;
 
   if (!pack) {
     // Unknown item: whole ones for counts, otherwise the recipe amount.
     if (!amt.other && amt.each && !amt.cup && !amt.oz) {
       const buy = Math.ceil(amt.each - 0.01);
-      return `${name}, ${buy} (you'll use ${use})`;
+      return `${name}, ${buy} ${paren}`;
     }
     return `${name}, ${use}`;
   }
@@ -161,7 +162,34 @@ export function shopLabel(name: string, units: Partial<Record<Unit, number>>, me
 
   if (!pack.label) {
     // Loose items like tomatoes: "Tomatoes, 2 (you'll use 1½)".
-    return `${name}, ${count} (you'll use ${use})`;
+    return `${name}, ${count} ${paren}`;
   }
-  return `${name}, ${pack.label(count)} (you'll use ${use})`;
+  return `${name}, ${pack.label(count)} ${paren}`;
+}
+
+const FRAC: Record<string, number> = { '¼': 0.25, '⅓': 1 / 3, '½': 0.5, '⅔': 2 / 3, '¾': 0.75 };
+const parseQty = (q: string) => {
+  const m = q.match(/^(\d+(?:\.\d+)?)?([¼⅓½⅔¾])?$/);
+  if (!m || (!m[1] && !m[2])) return null;
+  return (m[1] ? Number(m[1]) : 0) + (m[2] ? FRAC[m[2]] : 0);
+};
+
+/**
+ * Rewrite a meal line saved in the old format ("Hard-boiled eggs, 2",
+ * "Romaine, 4 cup", "Salsa, for 2 meals") in store terms. Returns null for
+ * things that shouldn't be on the list (water), and the line unchanged when
+ * it's already new or doesn't look like an old line.
+ */
+export function relabelOldLine(line: string, toStore: (name: string) => { name: string; factor: number } | null): string | null {
+  if (line.includes("(you'll use")) return line;
+  const meals = line.match(/^(.*), for (\d+) meals?$/);
+  const amt = line.match(/^(.*), (\S+)(?: (g|oz|ml|cup|tbsp|tsp|serving))?$/);
+  const raw = meals ? meals[1] : amt ? amt[1] : line;
+  const shop = toStore(raw);
+  if (!shop) return null;
+  if (meals) return shopLabel(shop.name, {}, Number(meals[2]));
+  const q = amt ? parseQty(amt[2]) : null;
+  if (!amt || q === null) return line;
+  const unit = (amt[3] ?? 'each') as Unit;
+  return shopLabel(shop.name, { [unit]: q * shop.factor }, 1);
 }
