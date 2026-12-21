@@ -5,10 +5,13 @@ import { C, Icon, Sheet } from './ui';
 import { MEAL_TYPES, METHOD_INK, METHOD_STYLE } from '../theme';
 import { addDays, dayNum, dow, fromISO, longDay, today } from '../lib/dates';
 import { isClose } from '../lib/prep';
+import { recipeNutrition } from '../lib/recipes';
+import { eatenFlags, usePlate } from '../plate';
 
 /** Home widget: a swipeable strip of days and the meals planned for the picked day. */
 export default function WeekWidget() {
   const { calendar, prepDates, recipes, addMealToDay, removeMealFromDay, nextTrip, draft } = useStore();
+  const plate = usePlate((s) => s.plate);
   const now = today();
   const [day, setDay] = useState(now);
   const [adding, setAdding] = useState(false);
@@ -33,6 +36,12 @@ export default function WeekWidget() {
   const meals = calendar[day] ?? {};
   const list: { slot: number; idx: number; id: string }[] = [];
   MEAL_TYPES.forEach((_, si) => (meals[si] ?? []).forEach((id, idx) => list.push({ slot: si, idx, id })));
+
+  const eaten = eatenFlags(list, plate?.eaten[day]);
+  const planned = list.reduce((sum, m) => {
+    const r = recipes.find((x) => x.id === m.id);
+    return sum + (r ? recipeNutrition(r).totals.calories : 0);
+  }, 0);
 
   return (
     <section>
@@ -92,8 +101,14 @@ export default function WeekWidget() {
         })}
       </div>
 
+      {plate ? (
+        <p style={{ fontSize: 14, fontWeight: 600, color: C.muted, marginBottom: 10 }}>
+          <b style={{ color: C.ink }}>{Math.round(planned).toLocaleString()}</b> of {plate.goals.kcal.toLocaleString()} kcal planned
+        </p>
+      ) : null}
+
       <div className="grid2">
-        {list.map(({ slot: si, idx, id }) => {
+        {list.map(({ slot: si, idx, id }, i) => {
           const r = recipes.find((x) => x.id === id);
           if (!r) return null;
           const st = METHOD_STYLE[r.method];
@@ -105,6 +120,7 @@ export default function WeekWidget() {
                 </p>
                 <h3 style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{r.name}</h3>
                 <p style={{ marginTop: 4, fontSize: 13, fontWeight: 500 }}>{st.label}</p>
+                {eaten[i] ? <p style={{ alignSelf: 'flex-start', background: '#fff', color: C.mintInk, borderRadius: 10, padding: '3px 9px', fontSize: 12, fontWeight: 800 }}>✓ Eaten</p> : null}
               </Link>
               <button type="button" aria-label={`Remove ${r.name}`} onClick={() => removeMealFromDay(day, si, idx)} style={{ position: 'absolute', top: 8, right: 8, width: 26, height: 26, border: 0, borderRadius: 13, background: 'rgba(255,255,255,0.75)', color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
                 {Icon.close(12)}

@@ -4,6 +4,7 @@ import { BackButton, C, Icon } from '../components/ui';
 import { METHOD_STYLE } from '../theme';
 import RecipeFilter, { useRecipeFilter } from '../components/RecipeFilter';
 import { prunePlaced, useDraft } from '../lib/draft';
+import { dislikedIn, usePlate } from '../plate';
 
 const LENGTHS = [
   { days: 3, label: '3 days' },
@@ -15,6 +16,7 @@ const LENGTHS = [
 export default function PlanMeals() {
   const nav = useNavigate();
   const recipes = useStore((s) => s.recipes);
+  const plate = usePlate((s) => s.plate);
   const [draft, update] = useDraft();
   const f = useRecipeFilter('plan', (r) => recipes.indexOf(r));
 
@@ -70,12 +72,26 @@ export default function PlanMeals() {
           </p>
         </div>
 
+        {plate ? (
+          <div style={{ background: C.lilac, borderRadius: 16, padding: '10px 14px', fontSize: 13, fontWeight: 500, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <p style={{ fontSize: 14, fontWeight: 700 }}>
+              Your day in Plate: {plate.goals.kcal.toLocaleString()} kcal
+            </p>
+            <p>
+              Protein {plate.goals.p} g · Carbs {plate.goals.c} g · Fat {plate.goals.f} g
+            </p>
+            {plate.diet ? <p>Diet: {plate.diet}</p> : null}
+            {plate.allergies.length ? <p>Allergies: {plate.allergies.join(', ')}. Check each recipe's ingredients.</p> : null}
+          </div>
+        ) : null}
+
         <RecipeFilter f={f} count={shown.length} />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {shown.map((r) => {
             const n = counts[r.id] ?? 0;
             const st = METHOD_STYLE[r.method];
+            const disliked = plate ? dislikedIn(r, plate.dislikes) : [];
             return (
               <div key={r.id} style={{ background: n > 0 ? st.tint : C.bg, border: `1.5px ${n > 0 ? 'solid' : 'dashed'} ${n > 0 ? (r.method === 'Microwave' ? '#CFC4F0' : 'transparent') : C.lineStrong}`, borderRadius: 18, padding: '8px 8px 8px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Link to={`/recipe/${r.id}`} style={{ flexGrow: 1, minWidth: 0 }}>
@@ -83,6 +99,7 @@ export default function PlanMeals() {
                   <p style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>
                     <span style={{ color: C.skyInk, fontWeight: 700 }}>{r.types.join(', ')}</span> · {r.method} · <span style={{ fontWeight: 700, color: C.ink }}>{r.mins} min</span>
                   </p>
+                  {disliked.length ? <p style={{ fontSize: 12, fontWeight: 700, color: C.butterInk }}>Has {disliked.join(', ')}, on your disliked foods</p> : null}
                 </Link>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#fff', borderRadius: 18, padding: 3 }}>
                   <button type="button" aria-label={`Fewer ${r.name}`} onClick={() => setCount(r.id, n - 1)} style={{ width: 30, height: 30, border: 0, borderRadius: 15, background: C.track, fontSize: 16, fontWeight: 700 }}>
