@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { BackButton, C, Icon } from '../components/ui';
+import ConnectPlate from '../components/ConnectPlate';
 
 /** Shrink a photo to a small square so it fits comfortably in phone storage. */
 async function toAvatar(file: File): Promise<string> {
@@ -60,6 +61,8 @@ export default function Settings() {
       >
         Save
       </button>
+
+      <ConnectPlate />
     </main>
   );
 }

@@ -4,7 +4,8 @@ A pretty, phone-first app to track groceries, plan meals for each shopping trip,
 Built from the approved "Juicy Pop" light pastel design.
 
 It's a web app you install on your phone's home screen (a PWA). Everything you enter stays on your phone,
-in the browser's storage. There is no account and no server.
+in the browser's storage. There is no account. If you connect the calorie tracker, your planned meals are encrypted on your phone
+and passed through a small sync server that can't read them (see `server/` in the plate repo).
 
 ## What it does
 
@@ -25,6 +26,10 @@ in the browser's storage. There is no account and no server.
   or scan a package barcode to use its Nutrition Facts (Open Food Facts). Export a recipe as a PDF or share it.
 - **Money**: spending this month by week, vs last month, a weekly budget, cost per meal, and how much went bad.
   "See all my months" shows each month and where the money went.
+
+- **Connect Calorie Tracker** (Settings): link this app with Yum! - Calorie Tracker using a sync code. Planned meals show up in
+  the tracker to log with one tap. Yum! shows your calorie goal, allergies and disliked foods while you plan, and marks the
+  meals you logged as eaten.
 
 ## Install it on your phone
 
