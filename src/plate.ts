@@ -10,7 +10,7 @@ import { recipeNutrition } from './lib/recipes';
 import { cleanCode, leave, openRoom, pull, push, type Room } from './lib/sync';
 
 /** The sync server's address (see server/README.md in the plate repo). Empty: connecting to Plate is off and hidden. */
-export const SYNC_URL = (import.meta.env.VITE_SYNC_URL as string | undefined) || '';
+export const SYNC_URL = (import.meta.env.VITE_SYNC_URL as string | undefined) || 'https://yum-sync.vkerimov.workers.dev';
 
 const ME = 'yum';
 const DAYS_BACK = 1;
