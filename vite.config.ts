@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['yum-touch-icon-v2.png'],
       manifest: {
-        name: 'Yum!',
+        name: 'Yum! - Meal Planner',
         short_name: 'Yum!',
         description: 'Track groceries, plan meals, waste less.',
         theme_color: '#FAF8FF',
