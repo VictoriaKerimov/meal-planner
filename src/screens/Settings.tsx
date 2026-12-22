@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { BackButton, C, Icon } from '../components/ui';
+import { BackButton, C, Icon, Sheet } from '../components/ui';
+import { backupSummary, readBackup, restoreBackup, saveBackup, type Backup } from '../lib/backup';
 
 /** Shrink a photo to a small square so it fits comfortably in phone storage. */
 async function toAvatar(file: File): Promise<string> {
@@ -20,6 +21,9 @@ export default function Settings() {
   const [name, setName] = useState(profile.name);
   const [photo, setPhoto] = useState(profile.photo);
   const fileRef = useRef<HTMLInputElement>(null);
+  const backupRef = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState('');
+  const [pending, setPending] = useState<Backup | null>(null);
   const initial = (name.trim()[0] || '?').toUpperCase();
 
   return (
@@ -60,6 +64,70 @@ export default function Settings() {
       >
         Save
       </button>
+
+      <section className="card" style={{ gap: 10 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 800 }}>Backup</h2>
+        <p style={{ fontSize: 14, fontWeight: 500, color: C.muted }}>Your recipes, pantry, lists and plans are only saved on this phone.</p>
+        <div className="grid2">
+          <button
+            type="button"
+            className="small-btn"
+            style={{ height: 44, background: C.sky, color: C.skyInk, borderColor: 'transparent' }}
+            onClick={async () => {
+              const r = await saveBackup();
+              setNote(r === 'cancelled' ? '' : r === 'shared' ? 'Backup ready. Save it to Files or iCloud Drive.' : 'Backup downloaded.');
+            }}
+          >
+            Save a backup
+          </button>
+          <button type="button" className="small-btn" style={{ height: 44 }} onClick={() => backupRef.current?.click()}>
+            Restore from backup
+          </button>
+        </div>
+        {note ? <p style={{ fontSize: 13, fontWeight: 600, color: C.primaryDark }}>{note}</p> : null}
+        <input
+          ref={backupRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            try {
+              setPending(await readBackup(f));
+              setNote('');
+            } catch (err) {
+              setNote((err as Error).message);
+            }
+          }}
+        />
+      </section>
+
+      <Sheet open={!!pending} onClose={() => setPending(null)} title="Restore this backup?">
+        {pending ? (
+          <>
+            <p style={{ fontSize: 15, fontWeight: 500 }}>
+              From {new Date(pending.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}: {backupSummary(pending)}.
+            </p>
+            <p style={{ fontSize: 14, fontWeight: 600, color: C.redSoftInk }}>This replaces everything in Yum! on this phone right now.</p>
+            <button
+              type="button"
+              className="big-btn"
+              onClick={async () => {
+                await restoreBackup(pending);
+                setPending(null);
+                nav('/');
+              }}
+            >
+              Restore
+            </button>
+            <button type="button" className="small-btn" style={{ alignSelf: 'center' }} onClick={() => setPending(null)}>
+              Cancel
+            </button>
+          </>
+        ) : null}
+      </Sheet>
     </main>
   );
 }
