@@ -1,4 +1,4 @@
-// The connection to Plate, the calorie tracker. Yum! sends the planned meals with their nutrition, and reads
+// The connection to Yum! - Calorie Tracker, called Plate in the code (repo `plate`). Yum! sends the planned meals with their nutrition, and reads
 // the calorie and macro goals, allergies, disliked foods and which planned meals were logged in Plate.
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

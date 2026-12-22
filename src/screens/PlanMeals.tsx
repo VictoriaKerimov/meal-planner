@@ -75,7 +75,7 @@ export default function PlanMeals() {
         {plate ? (
           <div style={{ background: C.lilac, borderRadius: 16, padding: '10px 14px', fontSize: 13, fontWeight: 500, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <p style={{ fontSize: 14, fontWeight: 700 }}>
-              Your day in Plate: {plate.goals.kcal.toLocaleString()} kcal
+              Your calorie goal: {plate.goals.kcal.toLocaleString()} kcal
             </p>
             <p>
               Protein {plate.goals.p} g · Carbs {plate.goals.c} g · Fat {plate.goals.f} g
