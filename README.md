@@ -4,7 +4,7 @@ A pretty, phone-first app to track groceries, plan meals for each shopping trip,
 Built from the approved "Juicy Pop" light pastel design.
 
 It's a web app you install on your phone's home screen (a PWA). Everything you enter stays on your phone,
-in the browser's storage. There is no account. If you connect the calorie tracker, your planned meals are encrypted on your phone
+in the browser's storage. There is no account. If you connect the calorie tracker, your planned meals and pantry nutrition are encrypted on your phone
 and passed through a small sync server that can't read them (see `server/` in the plate repo).
 
 ## What it does
@@ -14,6 +14,7 @@ and passed through a small sync server that can't read them (see `server/` in th
 - **Pantry**: everything you have, soonest-to-go-bad first. "Use it or lose it" shows what's about to go bad
   and which of your recipes use it. Tap an item and the trash (or drag it there) to move it to **Went bad**,
   where you can put it back for 2 days. Best-by dates are guessed from the food name and can be edited.
+  Scan an item's barcode (or tap Find nutrition) to keep its nutrition with it.
 - **Shopping List**: add things anytime. "Plan meals for this trip" walks you through:
   1. **Plan**: how long until the next shop, and how many of each recipe (filter by type of meal or cooking method).
   2. **Calendar**: drag meals onto days (or tap a meal, then tap +). Tap a date to make it a prep day.
@@ -28,7 +29,7 @@ and passed through a small sync server that can't read them (see `server/` in th
   "See all my months" shows each month and where the money went.
 
 - **Connect Calorie Tracker** (Settings): link this app with Yum! - Calorie Tracker using a sync code. Planned meals show up in
-  the tracker to log with one tap. Yum! shows your calorie goal, allergies and disliked foods while you plan, and marks the
+  the tracker to log with one tap, and foods you log there use the nutrition saved on your pantry items. Yum! shows your calorie goal, allergies and disliked foods while you plan, and marks the
   meals you logged as eaten.
 
 ## Install it on your phone

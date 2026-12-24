@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Sheet, C, Icon } from './ui';
 import BarcodeScanner from './BarcodeScanner';
+import FoodHits from './FoodHits';
+import { SourceTag } from './IngredientSheet';
 import ProducePicker, { PRODUCE_INFO } from './ProducePicker';
 import { lastPrice } from '../lib/planning';
 import { sameFood } from '../lib/food';
-import { lookupBarcode } from '../lib/nutrition';
-import { pantryFromName, useStore, type PantryItem } from '../store';
+import { lookupBarcode, searchUSDA, type FoodHit } from '../lib/nutrition';
+import { pantryFromName, useStore, type PantryItem, type PantryNutrition } from '../store';
 import { looksPrepared, type Location } from '../lib/food';
 
 const LOCATIONS: Location[] = ['Fridge', 'Freezer', 'Shelf'];
@@ -32,6 +34,8 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [food, setFood] = useState<PantryNutrition | null>(null);
+  const [hits, setHits] = useState<FoodHit[] | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -44,6 +48,8 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
     setPrepared(item?.prepared ?? false);
     setTouchedPrep(!!item);
     setMsg('');
+    setFood(item?.food ?? null);
+    setHits(null);
     setScanning(false);
     setPicking(false);
   }, [open, item]);
@@ -70,7 +76,25 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
     guess(name, prep, true);
   };
 
-  // Scan a package barcode to fill in the name and size.
+  const keepFood = (f: FoodHit) => setFood({ per100g: f.per100g, servingGrams: f.servingGrams, source: f.source });
+
+  const search = async () => {
+    if (!name.trim()) return;
+    setBusy(true);
+    setMsg('');
+    setHits(null);
+    try {
+      const res = await searchUSDA(name.trim());
+      setHits(res);
+      if (!res.length) setMsg('No matches. Try a simpler name, like "eggs".');
+    } catch (e) {
+      setMsg((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Scan a package barcode to fill in the name, size and nutrition. An item already in the pantry keeps its name and size.
   const onCode = useCallback(
     async (code: string) => {
       setScanning(false);
@@ -80,8 +104,13 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
         const f = await lookupBarcode(code);
         if (!f) setMsg("That barcode isn't in the database. Type the name instead.");
         else {
-          onName(f.name);
-          if (f.packSize) setQty(f.packSize);
+          if (!item) {
+            onName(f.name);
+            if (f.packSize) setQty(f.packSize);
+          }
+          setHits(null);
+          if (f.hasFacts) keepFood(f);
+          else setMsg("That barcode has no nutrition facts in the database. Try Find nutrition.");
         }
       } catch {
         setMsg("Couldn't look up that barcode.");
@@ -94,7 +123,7 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
 
   const save = () => {
     if (!name.trim()) return;
-    const data = { name: name.trim(), qty: qty.trim(), location, expires: expires || null, price: price ? Number(price) : null, prepared };
+    const data = { name: name.trim(), qty: qty.trim(), location, expires: expires || null, price: price ? Number(price) : null, prepared, food: food ?? undefined };
     if (item) updatePantry(item.id, data);
     else {
       // "2" or "2 heads" adds two of them, which stack as one tile with ×2.
@@ -142,7 +171,31 @@ export default function PantryItemSheet({ open, item, onClose }: { open: boolean
           </button>
         </label>
       </div>
+      {food ? (
+        <div className="row" style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>
+          <SourceTag source={food.source} />
+          <span>
+            {Math.round((food.per100g.calories * (food.servingGrams ?? 100)) / 100)} cal per {food.servingGrams ? `serving (${Math.round(food.servingGrams)} g)` : '100 g'}
+          </span>
+          <button type="button" className="link" style={{ marginLeft: 'auto', minHeight: 44, fontSize: 13 }} onClick={() => setFood(null)}>
+            Remove
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="chip" onClick={search} disabled={!name.trim() || busy} style={{ alignSelf: 'flex-start', padding: '0 12px', background: C.sky, color: C.skyInk, borderColor: 'transparent' }}>
+          {Icon.search(16)} Find nutrition
+        </button>
+      )}
       {msg ? <p style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>{msg}</p> : null}
+      {food ? null : (
+        <FoodHits
+          hits={hits}
+          onChoose={(h) => {
+            keepFood(h);
+            setHits(null);
+          }}
+        />
+      )}
       <label className="stack">
         Amount
         <input className="field" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1 dozen" />

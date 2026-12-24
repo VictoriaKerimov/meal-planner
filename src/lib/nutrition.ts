@@ -13,6 +13,8 @@ export interface FoodHit {
   servingGrams?: number;
   /** Package size from the label, like "32 oz" (barcode lookups only). */
   packSize?: string;
+  /** False when the package is known but nobody entered its Nutrition Facts, so the zeros mean "unknown". */
+  hasFacts?: boolean;
   source: 'USDA' | 'LABEL';
 }
 
@@ -85,15 +87,17 @@ export async function lookupBarcode(code: string): Promise<FoodHit | null> {
   const p = data.product;
   const nm = p.nutriments ?? {};
   const num = (v: unknown) => (typeof v === 'number' ? v : Number(v) || 0);
+  const kcal = nm['energy-kcal_100g'] ?? (nm['energy-kj_100g'] != null ? num(nm['energy-kj_100g']) / 4.184 : undefined);
   return {
     id: code,
     name: p.product_name || 'Scanned item',
     brand: p.brands,
     servingGrams: num(p.serving_quantity) || undefined,
     packSize: typeof p.quantity === 'string' && p.quantity.trim() ? p.quantity.trim() : undefined,
+    hasFacts: kcal != null,
     source: 'LABEL',
     per100g: {
-      calories: num(nm['energy-kcal_100g']),
+      calories: num(kcal),
       protein: num(nm.proteins_100g),
       carbs: num(nm.carbohydrates_100g),
       fat: num(nm.fat_100g),
