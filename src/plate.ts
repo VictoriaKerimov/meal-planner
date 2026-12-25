@@ -1,8 +1,8 @@
-// The connection to Yum! - Calorie Tracker, called Plate in the code (repo `plate`). Yum! sends the planned meals with their nutrition, and reads
+// The connection to Yum! - Calorie Tracker, called Plate in the code (repo `plate`). Yum! sends the planned meals and the pantry with their nutrition, and reads
 // the calorie and macro goals, allergies, disliked foods and which planned meals were logged in Plate.
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { DayMeals, Recipe } from './store';
+import type { DayMeals, PantryItem, PantryNutrition, Recipe, WasteEntry } from './store';
 import { useStore } from './store';
 import { MEAL_TYPES } from './theme';
 import { addDays, today } from './lib/dates';
@@ -15,6 +15,7 @@ export const SYNC_URL = (import.meta.env.VITE_SYNC_URL as string | undefined) ||
 const ME = 'yum';
 const DAYS_BACK = 1;
 const DAYS_AHEAD = 21;
+const MAX_PANTRY = 300; // keeps the document well under the server's size limit
 const PUSH_WAIT = 1500;
 const PULL_EVERY = 120000;
 
@@ -38,6 +39,18 @@ export interface PlannedMeal {
   fiber?: number;
   sodium?: number;
   est?: boolean;
+}
+
+/** A pantry food whose nutrition is known, per 100 g. */
+export interface PantryFood {
+  name: string;
+  kcal: number;
+  p: number;
+  c: number;
+  f: number;
+  fiber: number;
+  sodium: number;
+  g?: number; // one serving, in grams
 }
 
 interface PlateState {
@@ -80,6 +93,41 @@ export function planDoc(calendar: Record<string, DayMeals>, recipes: Recipe[], n
     if (list.length) days[date] = list;
   }
   return { v: 1, days };
+}
+
+const nameKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * The pantry foods Plate can log with exact numbers, each name once. An item nobody looked up borrows the nutrition of
+ * the same food (same name) bought before or used in a recipe. Foods with no real numbers are left out: Plate estimates those itself.
+ */
+export function pantryDoc(pantry: PantryItem[], wentBad: WasteEntry[], recipes: Recipe[]): PantryFood[] {
+  const known = new Map<string, PantryNutrition>();
+  const learn = (name: string, food?: PantryNutrition) => {
+    if (food && !known.has(nameKey(name))) known.set(nameKey(name), food);
+  };
+  [...pantry].reverse().forEach((i) => learn(i.name, i.food));
+  [...wentBad].reverse().forEach((w) => learn(w.item.name, w.item.food));
+  recipes.forEach((r) => r.ingredients.forEach((i) => learn(i.name, i.per100g && { per100g: i.per100g, source: i.source ?? 'USDA' })));
+
+  const out = new Map<string, PantryFood>();
+  [...pantry].reverse().forEach((i) => {
+    const key = nameKey(i.name);
+    const food = known.get(key);
+    if (!food || out.has(key) || out.size >= MAX_PANTRY) return;
+    const n = food.per100g;
+    out.set(key, {
+      name: i.name.trim().slice(0, 80),
+      kcal: Math.round(n.calories),
+      p: round1(n.protein),
+      c: round1(n.carbs),
+      f: round1(n.fat),
+      fiber: round1(n.fiber),
+      sodium: Math.round(n.sodium),
+      ...(food.servingGrams ? { g: round1(food.servingGrams) } : {})
+    });
+  });
+  return [...out.values()];
 }
 
 /** Which of a day's meals were logged in Plate. The same meal planned twice needs logging twice. */
@@ -127,8 +175,8 @@ async function getRoom(code: string): Promise<Room> {
 async function syncOnce() {
   const { code } = usePlate.getState();
   const r = await getRoom(code);
-  const { calendar, recipes } = useStore.getState();
-  const mine = planDoc(calendar, recipes);
+  const { calendar, recipes, pantry, wentBad } = useStore.getState();
+  const mine = { ...planDoc(calendar, recipes), pantry: pantryDoc(pantry, wentBad, recipes) };
   const text = JSON.stringify(mine);
   if (text !== lastSent) {
     await push(SYNC_URL, r, ME, mine);
@@ -187,7 +235,7 @@ export async function disconnectPlate() {
 export function startPlateSync() {
   if (!SYNC_URL) return;
   useStore.subscribe((s, prev) => {
-    if (!plateConnected() || (s.calendar === prev.calendar && s.recipes === prev.recipes)) return;
+    if (!plateConnected() || (s.calendar === prev.calendar && s.recipes === prev.recipes && s.pantry === prev.pantry)) return;
     clearTimeout(timer);
     timer = setTimeout(() => void syncPlate(), PUSH_WAIT);
   });

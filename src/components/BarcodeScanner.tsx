@@ -13,10 +13,11 @@ export default function BarcodeScanner({ onCode, onClose }: { onCode: (code: str
       try {
         const { BrowserMultiFormatReader } = await import('@zxing/browser');
         const reader = new BrowserMultiFormatReader();
-        const controls = await reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, videoRef.current!, (result) => {
+        const controls = await reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, videoRef.current!, (result, _error, scan) => {
+          // The first frame can be read before `controls` below is set, so stop with the scan passed in here.
           if (result && !done) {
             done = true;
-            controls.stop();
+            scan.stop();
             onCode(result.getText());
           }
         });

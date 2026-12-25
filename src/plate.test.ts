@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanCode, newCode, openRoom, seal, unseal } from './lib/sync';
-import { dislikedIn, eatenFlags, planDoc } from './plate';
-import type { Recipe } from './store';
+import { dislikedIn, eatenFlags, pantryDoc, planDoc } from './plate';
+import type { PantryItem, Recipe } from './store';
 
 // The same code and document are checked in Plate's tests/sync.test.js, so the two apps can't drift apart.
 const CODE = '01234-56789-ABCDE-FGHJK-MNPQR-S';
@@ -35,6 +35,25 @@ describe('planDoc', () => {
   it('leaves calories empty when nothing could be counted', () => {
     const doc = planDoc({ '2026-12-21': { 0: ['mystery'] } }, [recipe('mystery', [])], '2026-12-21');
     expect(doc.days['2026-12-21']).toEqual([{ id: 'mystery', slot: 'Breakfast', name: 'mystery', kcal: null }]);
+  });
+});
+
+describe('pantryDoc', () => {
+  const item = (name: string, food?: PantryItem['food']): PantryItem => ({ id: name, name, qty: '', location: 'Shelf', expires: null, price: null, addedOn: '2026-12-21', food });
+  const label = { per100g, servingGrams: 30, source: 'LABEL' as const };
+  const sent = { kcal: 200, p: 10, c: 20, f: 5, fiber: 2, sodium: 100 };
+
+  it('sends each food with known nutrition once and leaves the rest out', () => {
+    expect(pantryDoc([item('Granola', label), item('granola '), item('Mystery')], [], [])).toEqual([{ name: 'granola', ...sent, g: 30 }]);
+  });
+  it('borrows from the same food bought before or used in a recipe, never from a similar name', () => {
+    const old = { id: 'w', item: item('Oat milk', label), cost: 0, trashedAt: 0, date: '2026-12-01' };
+    const r = recipe('x', [ing('Chicken broth', { per100g })]);
+    expect(pantryDoc([item('Oat milk'), item('Chicken broth'), item('Chicken')], [old], [r])).toEqual([{ name: 'Chicken broth', ...sent }, { name: 'Oat milk', ...sent, g: 30 }]);
+  });
+  it('stays under the server limit with a huge pantry', () => {
+    const many = Array.from({ length: 900 }, (_, i) => item(`${i} ${'x'.repeat(90)}`, label));
+    expect(JSON.stringify(pantryDoc(many, [], [])).length).toBeLessThan(60000);
   });
 });
 

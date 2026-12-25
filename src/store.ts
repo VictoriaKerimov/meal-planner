@@ -58,6 +58,14 @@ export interface PantryItem {
   addedOn: string;
   /** Already cooked or made (leftovers, meal prep). */
   prepared?: boolean;
+  /** Nutrition from the package's barcode or a USDA search. Missing when nobody looked it up. */
+  food?: PantryNutrition;
+}
+
+export interface PantryNutrition {
+  per100g: Nutrients;
+  servingGrams?: number;
+  source: 'USDA' | 'LABEL';
 }
 
 export interface WasteEntry {

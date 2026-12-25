@@ -48,7 +48,7 @@ export default function ConnectPlate() {
         </>
       ) : (
         <>
-          <p className="muted" style={{ fontSize: 14 }}>Log planned meals in your calorie tracker with one tap, and see your calorie goal while you plan.</p>
+          <p className="muted" style={{ fontSize: 14 }}>Log planned meals in your calorie tracker with one tap, use your pantry's nutrition for what you eat, and see your calorie goal while you plan.</p>
           <button type="button" className="pill-btn" onClick={() => connectPlate(newCode())}>
             Make a sync code
           </button>

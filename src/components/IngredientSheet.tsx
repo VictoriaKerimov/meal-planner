@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { C, Icon, Sheet } from './ui';
 import BarcodeScanner from './BarcodeScanner';
+import FoodHits from './FoodHits';
 import { uid, type Ingredient, type Unit } from '../store';
 import { GRAMS_PER, UNITS } from '../lib/recipes';
 import { lookupBarcode, searchUSDA, type FoodHit } from '../lib/nutrition';
@@ -127,19 +128,7 @@ export default function IngredientSheet({ open, initial, onSave, onDelete, onClo
           {busy ? <div className="spinner" /> : null}
         </div>
         {msg ? <p style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>{msg}</p> : null}
-        {hits?.length ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
-            {hits.map((h) => (
-              <button key={h.id} type="button" onClick={() => choose(h)} style={{ textAlign: 'left', background: C.bg, border: `1.5px solid ${C.line}`, borderRadius: 14, padding: '8px 12px' }}>
-                <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{h.name}</span>
-                <span style={{ display: 'block', fontSize: 12, color: C.muted }}>
-                  {h.brand ? `${h.brand} · ` : ''}
-                  {Math.round(h.per100g.calories)} cal per 100 g
-                </span>
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <FoodHits hits={hits} onChoose={choose} />
         {food ? (
           <p className="row" style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>
             <SourceTag source={food.source} /> Nutrition from {food.source === 'LABEL' ? 'the package label' : 'USDA'}: {Math.round(food.per100g.calories)} cal per 100 g
