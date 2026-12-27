@@ -223,7 +223,7 @@ input[type='date'].field::-webkit-date-and-time-value { text-align: left; }
 .stats dd { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 700; }
 .stats dt { font-size: 12px; font-weight: 500; color: var(--muted); }
 
-.tick { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0; flex-shrink: 0; border: 2px solid #b9ace8; border-radius: 12px; background: #fff; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.tick { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; flex-shrink: 0; border: 2px solid #b9ace8; border-radius: 6px; background: #fff; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .tick:checked { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 18px no-repeat; }
 
 /* Every tap gives a small response; keyboard focus is always visible */
