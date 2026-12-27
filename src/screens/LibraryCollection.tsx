@@ -8,6 +8,7 @@ import { COLLECTIONS } from '../data/collections';
 import { fromLibrary, type LibRecipe } from '../data/library';
 import { LIB_PHOTOS } from '../data/libraryImages';
 import RecipeFilter, { useRecipeFilter } from '../components/RecipeFilter';
+import { MethodIcon } from '../components/Thumb';
 import FoodCard from '../components/FoodCard';
 
 const norm = (s: string) => s.trim().toLowerCase();
@@ -41,7 +42,7 @@ export default function LibraryCollection() {
   };
 
   const chip = (text: string, bg: string, ink: string) => (
-    <span style={{ background: bg, color: ink, borderRadius: 8, padding: '2px 7px', fontSize: 11, fontWeight: 800 }}>{text}</span>
+    <span style={{ background: bg, color: ink, borderRadius: 8, padding: '2px 7px', fontSize: 11, fontWeight: 700 }}>{text}</span>
   );
 
   return (
@@ -49,8 +50,8 @@ export default function LibraryCollection() {
       <header className="head">
         <BackButton label="Back to libraries" />
         <div className="grow" style={{ lineHeight: 1.1 }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: C.primary }}>{col.cuisine.toUpperCase()} · {col.recipes.length} RECIPES</p>
-          <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5 }}>{col.name}</h1>
+          <p style={{ fontSize: 13, fontWeight: 700, color: C.primary }}>{col.cuisine} · {col.recipes.length} recipes</p>
+          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5 }}>{col.name}</h1>
         </div>
       </header>
 
@@ -73,6 +74,7 @@ export default function LibraryCollection() {
             <FoodCard
               key={l.key}
               photo={LIB_PHOTOS[l.key]}
+              fallback={<MethodIcon method={l.method} />}
               onOpen={() => setOpen(l)}
               action={
                 have ? (
@@ -86,7 +88,7 @@ export default function LibraryCollection() {
                 )
               }
             >
-              <span style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.15 }}>{l.name}</span>
+              <span style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.15 }}>{l.name}</span>
               <span style={{ fontSize: 12, fontWeight: 700, color: C.skyInk }}>{l.types.join(', ')}</span>
               <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                 {chip(l.method, METHOD_STYLE[l.method].bg, METHOD_INK[l.method])}
@@ -111,7 +113,7 @@ export default function LibraryCollection() {
               {chip(`${open.mins} min`, C.track, C.ink)}
             </div>
             <div>
-              <p className="label muted" style={{ marginBottom: 6 }}>INGREDIENTS · 1 SERVING</p>
+              <p className="label muted" style={{ marginBottom: 6 }}>Ingredients · 1 serving</p>
               {open.ing.map((i) => (
                 <div key={i.name} className="between" style={{ padding: '6px 0', borderBottom: `1px solid ${C.line}`, fontSize: 15, gap: 10 }}>
                   <span style={{ fontWeight: 700 }}>{i.name}</span>
@@ -120,11 +122,11 @@ export default function LibraryCollection() {
               ))}
             </div>
             <div>
-              <p className="label muted" style={{ marginBottom: 6 }}>STEPS</p>
+              <p className="label muted" style={{ marginBottom: 6 }}>Steps</p>
               <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {open.steps.map((s, i) => (
                   <li key={i} style={{ display: 'flex', gap: 10, fontSize: 15, lineHeight: 1.35 }}>
-                    <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 12, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+                    <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 12, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
                     {s}
                   </li>
                 ))}
@@ -156,7 +158,7 @@ export default function LibraryCollection() {
                 const on = confirm.includes(l.key);
                 return (
                   <button key={l.key} type="button" role="checkbox" aria-checked={on} onClick={() => setConfirm(on ? confirm.filter((k) => k !== l.key) : [...confirm, l.key])} style={{ border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 2px', borderBottom: `1px solid ${C.line}`, textAlign: 'left' }}>
-                    <span style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 7, border: `2px solid ${on ? C.primary : C.lineStrong}`, background: on ? C.primary : '#fff', color: '#fff', fontSize: 14, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{on ? '✓' : ''}</span>
+                    <span style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 7, border: `2px solid ${on ? C.primary : C.lineStrong}`, background: on ? C.primary : '#fff', color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{on ? '✓' : ''}</span>
                     <span style={{ flexGrow: 1, fontSize: 15, fontWeight: 700, color: on ? C.ink : C.muted }}>{l.name}</span>
                     <span style={{ width: 10, height: 10, borderRadius: 5, background: METHOD_STYLE[l.method].edge }} aria-hidden="true" />
                   </button>

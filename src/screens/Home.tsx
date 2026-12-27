@@ -35,20 +35,20 @@ export default function Home() {
       <header className="head" style={{ justifyContent: 'space-between' }}>
         <div>
           <p style={{ fontSize: 14, fontWeight: 500, color: C.muted }}>{longDay(now)}</p>
-          <h1 style={{ marginTop: 2, fontSize: 24, fontWeight: 800 }}>{profile.name ? `Hi, ${profile.name}` : 'Hi there'}</h1>
+          <h1 style={{ marginTop: 2, fontSize: 26, fontWeight: 700 }}>{profile.name ? `Hi, ${profile.name}` : 'Hi there'}</h1>
         </div>
         <Link to="/settings" aria-label="Settings" style={{ width: 44, height: 44, borderRadius: 22, background: C.pink, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: C.pinkInk, overflow: 'hidden' }}>
           {profile.photo ? <img src={profile.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (profile.name.trim()[0] ?? '☺').toUpperCase()}
         </Link>
       </header>
 
-      <Link to="/shop" style={{ background: tripClose ? C.blue : C.sky, color: tripClose ? '#fff' : C.ink, borderRadius: 24, padding: 16, display: 'flex', alignItems: 'center', gap: 14, boxShadow: tripClose ? '0 8px 20px rgba(37,99,201,0.28)' : 'none' }}>
-        <div aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 16, background: '#fff', color: C.blue, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Link to="/shop" style={{ background: tripClose ? C.blue : C.sky, color: tripClose ? '#fff' : C.ink, borderRadius: 18, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: 'none' }}>
+        <div aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 14, background: '#fff', color: C.blue, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {Icon.cart()}
         </div>
         <div style={{ flexGrow: 1 }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: tripClose ? '#fff' : C.skyInk }}>NEXT SHOPPING TRIP{nextTrip && tripClose ? ` · ${whenLabel(nextTrip, now).toUpperCase()}` : ''}</p>
-          <p style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 800 }}>{nextTrip ? longDay(nextTrip) : 'Pick a day'}</p>
+          <p style={{ fontSize: 13, fontWeight: 700, color: tripClose ? '#fff' : C.skyInk }}>Next shopping trip{nextTrip && tripClose ? ` · ${whenLabel(nextTrip, now)}` : ''}</p>
+          <p style={{ fontFamily: 'var(--display)', fontSize: 19, fontWeight: 700, lineHeight: 1.3 }}>{nextTrip ? longDay(nextTrip) : 'Pick a day'}</p>
           <p style={{ fontSize: 13, fontWeight: 500, color: tripClose ? '#fff' : C.skyInk }}>
             {listCount === 0 ? 'Nothing on your list yet' : `${listCount} thing${listCount === 1 ? '' : 's'} on your list so far`}
           </p>
@@ -57,13 +57,13 @@ export default function Home() {
       </Link>
 
       {prepDay ? (
-        <Link to="/prep" style={{ background: prepClose ? C.prep : C.lilac, color: prepClose ? '#fff' : C.ink, borderRadius: 24, padding: 16, display: 'flex', alignItems: 'center', gap: 14, boxShadow: prepClose ? '0 8px 20px rgba(139,112,240,0.32)' : 'none' }}>
-          <div aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 16, background: '#fff', color: C.prep, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Link to="/prep" style={{ background: prepClose ? C.prep : C.lilac, color: prepClose ? '#fff' : C.ink, borderRadius: 18, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, boxShadow: 'none' }}>
+          <div aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 14, background: '#fff', color: C.prep, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {Icon.calendar()}
           </div>
           <div style={{ flexGrow: 1 }}>
-            <p style={{ fontSize: 13, fontWeight: 700, color: prepClose ? '#fff' : C.primaryDark }}>NEXT PREP DAY{prepClose ? ` · ${whenLabel(prepDay, now).toUpperCase()}` : ''}</p>
-            <p style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 800 }}>{longDay(prepDay)}</p>
+            <p style={{ fontSize: 13, fontWeight: 700, color: prepClose ? '#fff' : C.primaryDark }}>Next prep day{prepClose ? ` · ${whenLabel(prepDay, now)}` : ''}</p>
+            <p style={{ fontFamily: 'var(--display)', fontSize: 19, fontWeight: 700, lineHeight: 1.3 }}>{longDay(prepDay)}</p>
             <p style={{ fontSize: 13, fontWeight: 500, color: prepClose ? '#fff' : C.primaryDark }}>{prepNote}</p>
           </div>
           {Icon.chevronRight()}
@@ -72,7 +72,7 @@ export default function Home() {
 
       <section>
         <div className="between" style={{ alignItems: 'center', marginBottom: 10 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800 }}>Use soon</h2>
+          <h2 className="h2">Use soon</h2>
           <Link to="/pantry" className="link">
             See pantry
           </Link>
@@ -82,7 +82,7 @@ export default function Home() {
             {soon.map((p) => {
               const c = soonChip(p, colors.get(p.id)!, now, countOf.get(p.id));
               return (
-                <Link key={p.id} to="/pantry" style={{ background: c.bg, color: c.ink, fontSize: 14, fontWeight: 700, padding: '8px 14px', borderRadius: 20, border: c.bg === '#FFFFFF' ? `1.5px solid ${C.lineStrong}` : '1.5px solid transparent', whiteSpace: 'nowrap' }}>
+                <Link key={p.id} to="/pantry" style={{ background: c.bg, color: c.ink, fontSize: 14, fontWeight: 600, padding: '7px 12px', borderRadius: 12, border: c.bg === '#FFFFFF' ? `1.5px solid ${C.lineStrong}` : '1.5px solid transparent', whiteSpace: 'nowrap' }}>
                   {c.text}
                 </Link>
               );

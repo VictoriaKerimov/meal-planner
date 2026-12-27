@@ -65,7 +65,7 @@ function RecipeEdit({ id }: { id?: string }) {
     <main className="screen no-nav">
       <header className="head">
         <BackButton label="Back" />
-        <h1 className="title-l grow">{existing ? 'Recipe' : 'New recipe'}</h1>
+        <h1 className="title-l grow">{existing ? 'Edit recipe' : 'New recipe'}</h1>
         <button type="button" onClick={exportIt} disabled={!canSave} aria-label="Export ingredients and nutrition" style={{ height: 44, padding: '0 14px', border: 0, borderRadius: 22, background: C.lilac, color: C.primaryDark, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700, opacity: canSave ? 1 : 0.5 }}>
           {Icon.share()}Export
         </button>
@@ -78,7 +78,7 @@ function RecipeEdit({ id }: { id?: string }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: C.mint, borderRadius: 20, padding: '12px 16px' }}>
         <p style={{ fontSize: 14, fontWeight: 700 }}>Cost per serving</p>
-        <p style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 800 }}>{cost !== null ? `~${money(cost)}` : '—'}</p>
+        <p style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700 }}>{cost !== null ? `~${money(cost)}` : 'Not set'}</p>
       </div>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -123,7 +123,7 @@ function RecipeEdit({ id }: { id?: string }) {
       </section>
 
       <section className="card">
-        <h2 style={{ fontSize: 16, fontWeight: 800 }}>Ingredients</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 700 }}>Ingredients</h2>
         {r.ingredients.map((i) => (
           <button key={i.id} type="button" onClick={() => setEditing(i)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 15, background: 'transparent', border: 0, padding: 0, textAlign: 'left' }}>
             <span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -138,7 +138,7 @@ function RecipeEdit({ id }: { id?: string }) {
       </section>
 
       <section className="card" style={{ gap: stepsOpen ? 10 : 0 }}>
-        <button type="button" onClick={() => setStepsOpen(!stepsOpen)} aria-expanded={stepsOpen} style={{ border: 0, background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'var(--display)', fontSize: 16, fontWeight: 800, textAlign: 'left' }}>
+        <button type="button" onClick={() => setStepsOpen(!stepsOpen)} aria-expanded={stepsOpen} style={{ border: 0, background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'var(--display)', fontSize: 16, fontWeight: 700, textAlign: 'left' }}>
           <span style={{ flexGrow: 1 }}>
             Steps <span style={{ fontFamily: 'var(--body)', fontSize: 13, fontWeight: 700, color: C.muted }}>{steps.filter((x) => x.trim()).length}</span>
           </span>
@@ -148,7 +148,7 @@ function RecipeEdit({ id }: { id?: string }) {
           <>
             {steps.map((st, i) => (
               <div key={i} className="row" style={{ alignItems: 'flex-start' }}>
-                <span style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 12, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>{i + 1}</span>
+                <span style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 12, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>{i + 1}</span>
                 <textarea
                   aria-label={`Step ${i + 1}`}
                   value={st}
@@ -170,7 +170,7 @@ function RecipeEdit({ id }: { id?: string }) {
 
       <section className="card">
         <div className="between">
-          <h2 style={{ fontSize: 16, fontWeight: 800 }}>Nutrition</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 700 }}>Nutrition</h2>
           <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>per serving · % daily value</p>
         </div>
         <NutritionBars totals={nutrition.totals} />
@@ -192,7 +192,7 @@ function RecipeEdit({ id }: { id?: string }) {
               style={{ background: C.redStrong, color: '#fff', borderColor: C.redStrong }}
               onClick={() => {
                 deleteRecipe(existing.id);
-                nav(-1);
+                nav('/recipes', { replace: true });
               }}
             >
               Delete it

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { C, Icon, Sheet } from '../components/ui';
-import { METHOD_STYLE } from '../theme';
+import { MethodChip, RecipeThumb } from '../components/Thumb';
 import { costPerServing, money } from '../lib/recipes';
 import RecipeFilter, { useRecipeFilter } from '../components/RecipeFilter';
 
@@ -35,22 +35,27 @@ export default function Recipes() {
 
       <RecipeFilter f={f} count={shown.length} />
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {shown.map((r) => {
-          const cost = costPerServing(r);
-          return (
-            <Link key={r.id} to={`/recipe/${r.id}`} style={{ background: METHOD_STYLE[r.method].bg, border: `1.5px solid ${r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 18, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ flexGrow: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 16, fontWeight: 700 }}>{r.name}</p>
-                <p style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>
-                  <span style={{ color: C.skyInk, fontWeight: 700 }}>{r.types.join(', ')}</span> · {r.method} · <span style={{ fontWeight: 700, color: C.ink }}>{r.mins} min</span>
-                  {cost !== null ? ` · ${money(cost)}` : ''}
-                </p>
-              </div>
-              {Icon.chevronRight(18)}
-            </Link>
-          );
-        })}
+      {shown.length ? (
+        <div className="list">
+          {shown.map((r) => {
+            const cost = costPerServing(r);
+            return (
+              <Link key={r.id} to={`/recipe/${r.id}`} className="item">
+                <RecipeThumb recipe={r} size={60} />
+                <span className="grow">
+                  <span className="name">{r.name}</span>
+                  <span className="meta" style={{ display: 'block', margin: '2px 0 5px' }}>
+                    {r.types.join(', ')} · {r.mins} min{cost !== null ? ` · ${money(cost)}` : ''}
+                  </span>
+                  <MethodChip method={r.method} />
+                </span>
+                <span className="muted">{Icon.chevronRight(18)}</span>
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+      <div>
         {recipes.length === 0 ? (
           <div className="empty" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             No recipes yet

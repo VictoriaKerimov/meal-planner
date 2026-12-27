@@ -37,7 +37,7 @@ export default function Settings() {
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => e.target.files?.[0] && setPhoto(await toAvatar(e.target.files[0]))} />
       <section style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 8 }}>
         <div style={{ position: 'relative', width: 120, height: 120 }}>
-          <div aria-hidden="true" style={{ width: 120, height: 120, borderRadius: 60, background: C.pink, color: C.pinkInk, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--display)', fontSize: 52, fontWeight: 800, overflow: 'hidden' }}>
+          <div aria-hidden="true" style={{ width: 120, height: 120, borderRadius: 60, background: C.pink, color: C.pinkInk, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--display)', fontSize: 52, fontWeight: 700, overflow: 'hidden' }}>
             {photo ? <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initial}
           </div>
           <button type="button" aria-label="Change profile picture" onClick={() => fileRef.current?.click()} style={{ position: 'absolute', right: -2, bottom: -2, width: 42, height: 42, borderRadius: 21, border: `3px solid ${C.bg}`, background: C.primary, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
@@ -69,7 +69,7 @@ export default function Settings() {
       <ConnectPlate />
 
       <section className="card" style={{ gap: 10 }}>
-        <h2 style={{ fontSize: 17, fontWeight: 800 }}>Backup</h2>
+        <h2 style={{ fontSize: 17, fontWeight: 700 }}>Backup</h2>
         <p style={{ fontSize: 14, fontWeight: 500, color: C.muted }}>Your recipes, pantry, lists and plans are only saved on this phone.</p>
         <div className="grid2">
           <button

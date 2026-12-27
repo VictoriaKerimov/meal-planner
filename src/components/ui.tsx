@@ -57,6 +57,9 @@ export const Icon = {
   book: (s = 22) => (
     <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" {...svg} strokeWidth={2}><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h11" /><path d="M9 8h6" /></svg>
   ),
+  check: (s = 16) => (
+    <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" {...svg} strokeWidth={3}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+  ),
   plus: (s = 20) => (
     <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" {...svg} strokeWidth={2.4}><path d="M12 5v14M5 12h14" /></svg>
   ),
@@ -76,21 +79,18 @@ export function BackButton({ to, label = 'Back' }: { to?: string; label?: string
 
 export function BottomNav() {
   const item = (to: string, label: string, icon: ReactNode, end = false) => (
-    <NavLink to={to} end={end} aria-label={label} className={({ isActive }) => (isActive ? 'active' : '')}>
-      {({ isActive }) => (
-        <>
-          {icon}
-          {isActive ? label : null}
-        </>
-      )}
+    <NavLink to={to} end={end} className={({ isActive }) => (isActive ? 'active' : '')}>
+      {icon}
+      {label}
     </NavLink>
   );
   return (
     <nav className="nav no-print" aria-label="Main">
       {item('/', 'Home', Icon.home(), true)}
       {item('/pantry', 'Pantry', Icon.pantry())}
-      <NavLink to="/scan" aria-label="Scan receipt" className="scan">
-        {Icon.camera()}
+      <NavLink to="/scan" aria-label="Scan receipt" >
+        <span className="scan-dot">{Icon.camera(20)}</span>
+        Scan
       </NavLink>
       {item('/recipes', 'My recipes', Icon.book())}
       {item('/money', 'Money', Icon.chart())}
@@ -112,7 +112,7 @@ export function Sheet({ open, onClose, title, children, tall }: { open: boolean;
       {/* tall: keeps its full height while you search, so results stay up top, above the keyboard */}
       <div className="sheet" role="dialog" aria-label={title} style={tall ? { height: '88dvh' } : undefined}>
         <div className="grab" />
-        {title ? <h2 style={{ fontSize: 22, fontWeight: 800 }}>{title}</h2> : null}
+        {title ? <h2 style={{ fontSize: 22, fontWeight: 700 }}>{title}</h2> : null}
         {children}
       </div>
     </div>

@@ -31,14 +31,14 @@ export default function WentBad() {
 
       <div style={{ background: C.redSoft, borderRadius: 20, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <p style={{ fontSize: 14, fontWeight: 700, color: C.redSoftInk }}>{monthLongName(month)} so far</p>
-        <p style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 800, color: C.redSoftInk }}>{money(monthTotal)}</p>
+        <p style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 700, color: C.redSoftInk }}>{money(monthTotal)}</p>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {visible.map((w) => (
           <div key={w.id} style={{ background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 18, padding: '10px 10px 10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ flexGrow: 1 }}>
-              <p style={{ fontSize: 16, fontWeight: 800 }}>{w.item.name}</p>
+              <p style={{ fontSize: 16, fontWeight: 700 }}>{w.item.name}</p>
               <p style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>
                 {w.cost ? money(w.cost) : 'no price'} · <span style={{ color: '#C42B38' }}>{goneIn(w.trashedAt)}</span>
               </p>

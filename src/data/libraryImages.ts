@@ -101,7 +101,7 @@ export const LIB_PHOTOS: Record<string, string> = {
   'sloppy-joes': "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Sloppy_Joe_%22homemade%22.jpg/330px-Sloppy_Joe_%22homemade%22.jpg",
   'spaghetti-with-meat-sauce': "food/tagliatelle-al-rag-c3-b9-28image-modified-29.jpg",
   // Vicky's faves (2026-12-19). Rice cakes and shrimp dishes reuse the closest photo.
-  'greek-yogurt-berry-bowl': "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Parfait_samples_by_pinguino_in_Osaka%2C_Japan.jpg/330px-Parfait_samples_by_pinguino_in_Osaka%2C_Japan.jpg",
+  'greek-yogurt-berry-bowl': "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Raspberries_%28Rubus_idaeus%29.jpg/330px-Raspberries_%28Rubus_idaeus%29.jpg",
   'yogurt-berry-parfait': "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Parfait_samples_by_pinguino_in_Osaka%2C_Japan.jpg/330px-Parfait_samples_by_pinguino_in_Osaka%2C_Japan.jpg",
   'cottage-cheese-berry-bowl': "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Raspberries_%28Rubus_idaeus%29.jpg/330px-Raspberries_%28Rubus_idaeus%29.jpg",
   'greek-yogurt-overnight-oats': "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Dorset_Cereals_muesli.jpg/330px-Dorset_Cereals_muesli.jpg",

@@ -3,8 +3,19 @@ import { Link } from 'react-router-dom';
 import { useStore, type ShopItem } from '../store';
 import { BackButton, C, Icon, Toast } from '../components/ui';
 import { longDay, nextWeekday } from '../lib/dates';
+import { shopLine } from '../lib/shopLine';
 import { lastPrice } from '../lib/planning';
 import { AISLES, aisleFor } from '../lib/food';
+
+function ShopText({ line, done }: { line: string; done: boolean }) {
+  const { name, detail } = shopLine(line);
+  return (
+    <span className="grow">
+      <span className="name" style={done ? { textDecoration: 'line-through', color: C.muted, fontWeight: 500 } : undefined}>{name}</span>
+      {detail ? <span className="meta">{detail}</span> : null}
+    </span>
+  );
+}
 
 export default function Shop() {
   const { shop, addShop, toggleShop, removeShop, renameShop, doneShopping, restoreShop, nextTrip, setNextTrip, receipts } = useStore();
@@ -14,6 +25,7 @@ export default function Shop() {
   const hideToast = useCallback(() => setCleared(null), []);
   const mine = shop.filter((s) => !s.forMeals);
   const forMeals = shop.filter((s) => s.forMeals);
+  const got = shop.filter((s) => s.checked).length;
   const planned = forMeals.length > 0;
 
   const known = shop.map((s) => lastPrice(receipts, s.name)).filter((p): p is number => p !== null);
@@ -25,8 +37,8 @@ export default function Shop() {
       const inA = list.filter((s) => aisleFor(s.name) === a);
       if (!inA.length) return null;
       return (
-        <div key={a} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted, marginTop: 2 }}>{a}</p>
+        <div key={a} style={{ display: 'flex', flexDirection: 'column', gap: editing ? 8 : 0 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: C.muted, marginTop: 6 }}>{a}</p>
           {inA.map((s) => row(s, accent))}
         </div>
       );
@@ -67,13 +79,11 @@ export default function Shop() {
         </button>
       </div>
     ) : (
-    <div key={s.id} className={`check${s.checked ? ' done' : ''}`}>
-      <label className="check" style={{ flexGrow: 1 }}>
-        <input type="checkbox" checked={s.checked} onChange={() => toggleShop(s.id)} style={{ accentColor: accent }} />
-        <span>{s.name}</span>
+      <label key={s.id} className="item" style={{ padding: '9px 0', cursor: 'pointer' }}>
+        <input type="checkbox" className="tick" checked={s.checked} onChange={() => toggleShop(s.id)} style={s.checked ? { backgroundColor: accent, borderColor: accent } : undefined} />
+        <ShopText line={s.name} done={s.checked} />
       </label>
-    </div>
-  );
+    );
 
   return (
     <main className="screen">
@@ -93,6 +103,18 @@ export default function Shop() {
         </label>
       </p>
 
+      {shop.length ? (
+        <div>
+          <div className="between" style={{ fontSize: 13, fontWeight: 600 }}>
+            <span>{got === shop.length ? 'Everything is in your cart' : `${got} of ${shop.length} in your cart`}</span>
+            <span className="muted">{Math.round((got / shop.length) * 100)}%</span>
+          </div>
+          <div className="bar-track" style={{ height: 6 }}>
+            <div className="bar-fill" style={{ height: 6, width: `${(got / shop.length) * 100}%`, background: C.primary, transition: 'width .2s' }} />
+          </div>
+        </div>
+      ) : null}
+
       <form
         className="row"
         onSubmit={(e) => {
@@ -103,15 +125,15 @@ export default function Shop() {
         <label style={{ flexGrow: 1, height: 48, background: '#fff', border: `1.5px solid ${C.lineStrong}`, borderRadius: 24, display: 'flex', alignItems: 'center', padding: '0 16px' }}>
           <input ref={inputRef} type="text" enterKeyHint="done" placeholder="Add something…" aria-label="Add an item" value={text} onChange={(e) => setText(e.target.value)} style={{ border: 0, outline: 'none', background: 'transparent', fontSize: 16, width: '100%' }} />
         </label>
-        <button type="submit" aria-label="Add item" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} style={{ touchAction: 'manipulation',  width: 48, height: 48, border: 0, borderRadius: 24, background: C.primary, color: '#fff', fontSize: 24, fontWeight: 700, flexShrink: 0 }}>
-          +
+        <button type="submit" aria-label="Add item" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} style={{ touchAction: 'manipulation',  width: 48, height: 48, border: 0, borderRadius: 24, background: C.primary, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, flexShrink: 0 }}>
+          {Icon.plus(22)}
         </button>
       </form>
 
-      <section style={{ background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 24, overflow: 'hidden' }}>
+      <section style={{ background: '#fff', border: `1px solid ${C.line}`, borderRadius: 18, overflow: 'hidden' }}>
         <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="between">
-            <h2 style={{ fontSize: 17, fontWeight: 800 }}>Added by you</h2>
+            <h2 className="h2">Added by you</h2>
             <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>{mine.length} item{mine.length === 1 ? '' : 's'}</p>
           </div>
           {byAisle(mine, C.primary)}
@@ -119,9 +141,9 @@ export default function Shop() {
         </div>
         {planned ? (
           <>
-            <div aria-hidden="true" style={{ borderTop: '2px dashed #CFC4F0' }} />
+            <div aria-hidden="true" style={{ borderTop: `1px solid ${C.line}` }} />
             <div style={{ background: C.mint, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 9 }}>
-              <h2 style={{ fontSize: 15, fontWeight: 800 }}>For your meals</h2>
+              <h2 className="h2">For your meals</h2>
               {byAisle(forMeals, '#1E7A4C')}
             </div>
           </>
@@ -136,7 +158,7 @@ export default function Shop() {
             setEditing(false);
             setCleared(doneShopping());
           }}
-          style={{ background: C.sky, color: C.skyInk, boxShadow: 'none' }}
+          style={got === shop.length ? undefined : { background: C.sky, color: C.skyInk }}
         >
           Done shopping
         </button>

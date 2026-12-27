@@ -232,7 +232,7 @@ export default function RecipeFilter({
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p className="label muted">SORT BY</p>
+            <p className="label muted">Sort by</p>
             <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
               {SORTS.filter((x) => x.key !== "recent" || f.hasRecent).map(
                 (x) => (
@@ -261,7 +261,7 @@ export default function RecipeFilter({
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p className="label muted">TYPE OF MEAL</p>
+            <p className="label muted">Type of meal</p>
             <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
               {MEAL_TYPES.map((t) => (
                 <button
@@ -282,7 +282,7 @@ export default function RecipeFilter({
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p className="label muted">COOKING METHOD</p>
+            <p className="label muted">Cooking method</p>
             <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
               {METHODS.map((m) => (
                 <button

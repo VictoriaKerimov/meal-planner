@@ -48,11 +48,11 @@ export default function RecipeExport() {
 
       <article className="print-card" style={{ background: '#fff', borderRadius: 20, padding: '24px 22px', display: 'flex', flexDirection: 'column', gap: 18, boxShadow: '0 10px 30px rgba(42,31,77,0.12)' }}>
         <div>
-          <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: -0.5 }}>{recipe.name}</h1>
+          <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.5 }}>{recipe.name}</h1>
           <p style={{ marginTop: 2, fontSize: 13, fontWeight: 500, color: C.muted }}>1 serving</p>
         </div>
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, color: C.primaryDark }}>Ingredients</h2>
+          <h2 style={{ fontSize: 15, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: C.primaryDark }}>Ingredients</h2>
           {recipe.ingredients.map((i, idx) => (
             <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15, paddingBottom: 8, borderBottom: idx < recipe.ingredients.length - 1 ? '1px solid #EEEAF8' : 0 }}>
               <span style={{ fontWeight: 700 }}>{i.name}</span>
@@ -62,7 +62,7 @@ export default function RecipeExport() {
         </section>
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="between">
-            <h2 style={{ fontSize: 15, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, color: C.primaryDark }}>Nutrition</h2>
+            <h2 style={{ fontSize: 15, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: C.primaryDark }}>Nutrition</h2>
             <p style={{ fontSize: 12, fontWeight: 700, color: C.muted }}>% daily value</p>
           </div>
           <NutritionBars totals={totals} />

@@ -2,11 +2,12 @@ import { useCallback, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore, type PantryItem } from '../store';
 import { C, Icon, Toast } from '../components/ui';
+import { AisleIcon } from '../components/Thumb';
 import PantryItemSheet from '../components/PantryItemSheet';
 import { METHOD_STYLE } from '../theme';
-import { leftLabel, today } from '../lib/dates';
+import { daysBetween, leftLabel, today } from '../lib/dates';
 import { sameFood, type Location } from '../lib/food';
-import { colorMap, isUrgent, sortPantry, stackPantry, tileDetail } from '../lib/pantryView';
+import { isUrgent, sortPantry, stackPantry, tileDetail } from '../lib/pantryView';
 import { AISLES, aisleFor } from '../lib/food';
 
 type Filter = 'All' | Location;
@@ -31,7 +32,6 @@ export default function Pantry() {
   const urgent = inFilter.filter((p) => isUrgent(p, now));
   // Tiles grouped by store section (Produce, Meat & fish, ...), soonest first inside each.
   const sections = AISLES.map((a) => ({ aisle: a, items: inFilter.filter((p) => !isUrgent(p, now) && aisleFor(p.name) === a) })).filter((g) => g.items.length);
-  const colors = useMemo(() => colorMap([...urgent, ...sections.flatMap((g) => g.items)]), [urgent, sections]);
   const times = (id: string) => ((counts.get(id) ?? 1) > 1 ? ` ×${counts.get(id)}` : '');
   const firstUrgent = urgent[0]?.id ?? null;
   const expanded = openId ?? firstUrgent;
@@ -97,7 +97,7 @@ export default function Pantry() {
         ))}
       </div>
 
-      <div className="row" style={{ justifyContent: 'space-between', minHeight: 44 }}>
+      <div className="row" style={{ justifyContent: 'space-between', minHeight: urgent.length ? undefined : 44 }}>
         <p style={{ fontSize: 14, fontWeight: 700 }}>
           {pantry.length} item{pantry.length === 1 ? '' : 's'}
         </p>
@@ -109,16 +109,16 @@ export default function Pantry() {
       </div>
 
       {urgent.length ? (
-        <section aria-label="Use it or lose it" style={{ position: 'relative', background: C.redMedium, color: C.redMediumInk, borderRadius: 26, padding: 14, display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
-          <p style={{ margin: '4px 4px 6px', fontSize: 13, fontWeight: 800, letterSpacing: 0.3 }}>USE IT OR LOSE IT</p>
+        <section aria-label="Use it or lose it" style={{ position: 'relative', background: C.redSoft, color: C.redMediumInk, borderRadius: 18, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 className="h2" style={{ margin: '0 4px', lineHeight: '40px' }}>Use it or lose it</h2>
           <button
             type="button"
             aria-label={trashLabel}
             onClick={onTrash}
             {...dropProps}
-            style={{ position: 'absolute', top: -12, right: -8, width: 58, height: 58, borderRadius: 29, border: `4px solid ${C.bg}`, background: C.redStrong, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 18px rgba(214,56,69,0.45)', transform: `scale(${active ? 1.15 : 1})`, transition: 'transform .15s', padding: 0 }}
+            style={{ position: 'absolute', top: 10, right: 12, width: 44, height: 44, borderRadius: 22, border: 0, background: C.redStrong, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${active ? 1.15 : 1})`, transition: 'transform .15s', padding: 0 }}
           >
-            {Icon.trash(26)}
+            {Icon.trash(21)}
           </button>
           {urgent.map((f) => {
             const on = expanded === f.id;
@@ -126,7 +126,7 @@ export default function Pantry() {
             return (
               <div key={f.id} draggable onDragStart={dragStart(f.id)} style={{ background: '#fff', color: C.ink, borderRadius: 16, overflow: 'hidden', boxShadow: picked === f.id ? `0 0 0 3px ${C.redStrong}` : 'none' }}>
                 <button type="button" onClick={() => setOpenId(on ? '' : f.id)} aria-expanded={on} style={{ width: '100%', border: 0, background: 'transparent', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left' }}>
-                  <span style={{ flexGrow: 1, fontSize: 16, fontWeight: 800 }}>{f.name}{times(f.id)}</span>
+                  <span style={{ flexGrow: 1, fontSize: 16, fontWeight: 600 }}>{f.name}{times(f.id)}</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: '#C42B38' }}>{leftLabel(f.expires, now)}</span>
                   {Icon.chevronDown(18, on ? 180 : 0)}
                 </button>
@@ -162,33 +162,41 @@ export default function Pantry() {
       ) : null}
 
       {sections.map((g) => (
-        <div key={g.aisle} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: C.muted }}>{g.aisle}</p>
-          <div className="grid2">
+        <section key={g.aisle}>
+          <h2 className="h2" style={{ marginBottom: 8, fontSize: 16 }}>{g.aisle}</h2>
+          <div className="list">
             {g.items.map((t) => {
-          const c = colors.get(t.id)!;
-          const on = picked === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              draggable
-              onDragStart={dragStart(t.id)}
-              onClick={() => setPicked(on ? null : t.id)}
-              aria-pressed={on}
-              aria-label={`${t.name}${times(t.id)}, ${tileDetail(t, now)}${on ? ', selected' : ''}`}
-              style={{ background: c.bg, border: `1.5px solid ${c.key === 'white' ? C.lineStrong : 'transparent'}`, boxShadow: on ? `0 0 0 3px ${C.redStrong}` : 'none', borderRadius: 22, padding: 14, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, textAlign: 'left' }}
-            >
-              <span style={{ fontFamily: 'var(--display)', fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>
-                {t.name}
-                {times(t.id) ? <span style={{ marginLeft: 6, fontSize: 14, background: c.key === 'white' ? C.lilac : 'rgba(255,255,255,0.75)', borderRadius: 10, padding: '1px 7px', verticalAlign: 'middle' }}>{times(t.id).trim()}</span> : null}
-              </span>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>{tileDetail(t, now)}</span>
-            </button>
-          );
-        })}
-      </div>
-        </div>
+              const on = picked === t.id;
+              const left = leftLabel(t.expires, now);
+              const soon = !!t.expires && daysBetween(now, t.expires) <= 5;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  draggable
+                  onDragStart={dragStart(t.id)}
+                  onClick={() => setPicked(on ? null : t.id)}
+                  aria-pressed={on}
+                  aria-label={`${t.name}${times(t.id)}, ${tileDetail(t, now)}${on ? ', selected' : ''}`}
+                  className="item"
+                  style={{ background: on ? C.lilac : undefined }}
+                >
+                  <AisleIcon aisle={g.aisle} />
+                  <span className="grow">
+                    <span className="name">
+                      {t.name}
+                      {times(t.id) ? <span className="tag" style={{ marginLeft: 8, background: C.track }}>{times(t.id).trim()}</span> : null}
+                    </span>
+                    <span className="meta">{[t.qty, t.location].filter(Boolean).join(' · ')}</span>
+                  </span>
+                  <span className={soon ? 'tag' : 'meta'} style={soon ? { background: C.butter, color: C.butterInk } : undefined}>
+                    {left && left !== 'months' ? left : 'Keeps'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
       ))}
 
       {pickedItem && !toast ? (

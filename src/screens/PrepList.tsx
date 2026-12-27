@@ -28,14 +28,14 @@ export default function PrepList() {
       <header className="head">
         <BackButton label="Back to picking meals" />
         <div className="grow" style={{ lineHeight: 1.1 }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: C.prep }}>PREP DAY · {monthDay(prepDay).toUpperCase()}</p>
-          <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5 }}>Prep list</h1>
+          <p style={{ fontSize: 13, fontWeight: 700, color: C.prep }}>Prep day · {monthDay(prepDay)}</p>
+          <h1 style={{ fontSize: 24, fontWeight: 700, letterSpacing: -0.5 }}>Prep list</h1>
         </div>
       </header>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: nDone === all.length && all.length ? C.mint : C.lilac, borderRadius: 16, padding: '10px 14px' }}>
         <p style={{ fontSize: 14, fontWeight: 600 }}>{nDone === all.length && all.length ? 'All prepped!' : 'Prepped so far'}</p>
-        <p style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 800 }}>
+        <p style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700 }}>
           {nDone}
           <span style={{ fontSize: 13, fontWeight: 600, color: C.muted }}> of {all.length}</span>
         </p>
@@ -49,14 +49,14 @@ export default function PrepList() {
           const st = METHOD_STYLE[r.method];
           return (
             <div key={r.id} style={{ background: isDone ? C.bg : st.bg, border: `1.5px solid ${isDone ? C.line : r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 18, padding: '8px 10px 8px 8px', display: 'flex', alignItems: 'center', gap: 10, opacity: isDone ? 0.6 : 1 }}>
-              <button type="button" role="checkbox" aria-checked={isDone} aria-label={`${r.name} prepped`} onClick={() => togglePrepDone(prepDay, r.id)} style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 17, border: `2px solid ${isDone ? C.prep : C.lineStrong}`, background: isDone ? C.prep : '#fff', color: '#fff', fontSize: 16, fontWeight: 800, padding: 0 }}>
+              <button type="button" role="checkbox" aria-checked={isDone} aria-label={`${r.name} prepped`} onClick={() => togglePrepDone(prepDay, r.id)} style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 17, border: `2px solid ${isDone ? C.prep : C.lineStrong}`, background: isDone ? C.prep : '#fff', color: '#fff', fontSize: 16, fontWeight: 700, padding: 0 }}>
                 {isDone ? '✓' : ''}
               </button>
               <button type="button" onClick={() => setOpen(r.id)} style={{ flexGrow: 1, minWidth: 0, border: 0, background: 'transparent', textAlign: 'left', padding: '2px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ flexGrow: 1 }}>
                   <span style={{ display: 'block', fontSize: 16, fontWeight: 700, textDecoration: isDone ? 'line-through' : 'none' }}>{r.name}</span>
                   <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: C.muted }}>
-                    <span style={{ fontWeight: 800, color: C.ink }}>{servings.get(r.id)} servings</span> · {r.method} · {r.mins} min
+                    <span style={{ fontWeight: 700, color: C.ink }}>{servings.get(r.id)} servings</span> · {r.method} · {r.mins} min
                   </span>
                 </span>
                 {Icon.chevronRight(18)}
@@ -76,9 +76,9 @@ export default function PrepList() {
       <Sheet open={!!cur} onClose={() => setOpen(null)} title={cur?.name}>
         {cur ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '62vh', overflowY: 'auto' }}>
-            <span style={{ alignSelf: 'flex-start', background: C.lilac, color: C.primaryDark, borderRadius: 12, padding: '4px 10px', fontSize: 13, fontWeight: 800 }}>Makes {n} servings</span>
+            <span style={{ alignSelf: 'flex-start', background: C.lilac, color: C.primaryDark, borderRadius: 12, padding: '4px 10px', fontSize: 13, fontWeight: 700 }}>Makes {n} servings</span>
             <div>
-              <p className="label muted" style={{ marginBottom: 6 }}>INGREDIENTS</p>
+              <p className="label muted" style={{ marginBottom: 6 }}>Ingredients</p>
               {cur.ingredients.length ? (
                 cur.ingredients.map((i) => (
                   <div key={i.id} className="between" style={{ padding: '6px 0', borderBottom: `1px solid ${C.line}`, fontSize: 15 }}>
@@ -92,11 +92,11 @@ export default function PrepList() {
             </div>
             {cur.steps?.length ? (
               <div>
-                <p className="label muted" style={{ marginBottom: 6 }}>STEPS</p>
+                <p className="label muted" style={{ marginBottom: 6 }}>Steps</p>
                 <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {cur.steps.map((s, i) => (
                     <li key={i} style={{ display: 'flex', gap: 10, fontSize: 15, lineHeight: 1.35 }}>
-                      <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 12, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+                      <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 12, background: C.lilac, color: C.primaryDark, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
                       {s}
                     </li>
                   ))}
