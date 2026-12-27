@@ -76,8 +76,8 @@ export default function Prep() {
       <header className="head">
         <BackButton label="Back" />
         <div className="grow" style={{ lineHeight: 1.1 }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: C.prep }}>PREP DAY · {dow(prepDay).toUpperCase()} {monthDay(prepDay).toUpperCase()}</p>
-          <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5 }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: C.prep }}>Prep day · {dow(prepDay)} {monthDay(prepDay)}</p>
+          <h1 style={{ fontSize: 24, fontWeight: 700, letterSpacing: -0.5 }}>
             {monthDay(days[0])} – {monthDay(days[days.length - 1])}
           </h1>
         </div>
@@ -99,7 +99,7 @@ export default function Prep() {
             <span style={{ fontSize: 12, fontWeight: 700, color: C.primaryDark, background: C.lilac, borderRadius: 12, padding: '4px 10px' }}>Drag meals into To prep, or tap them</span>
           </div>
           <section aria-label="Meals until the next prep day" style={{ background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 20, padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '42px repeat(4, minmax(0, 1fr))', gap: 4, fontSize: 9.5, fontWeight: 800, letterSpacing: 0.3, textAlign: 'center', marginBottom: 2 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '42px repeat(4, minmax(0, 1fr))', gap: 4, fontSize: 9.5, fontWeight: 700, letterSpacing: 0.3, textAlign: 'center', marginBottom: 2 }}>
               <span />
               {MEAL_TYPES.map((t) => (
                 <span key={t} style={{ background: SLOT_PILL[t].bg, color: SLOT_PILL[t].color, borderRadius: 8, padding: '4px 0' }}>
@@ -111,8 +111,8 @@ export default function Prep() {
               <div key={date} style={{ display: 'grid', gridTemplateColumns: '42px repeat(4, minmax(0, 1fr))', gap: 4 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRadius: 12, background: date === prepDay ? C.prep : 'transparent', color: date === prepDay ? '#fff' : C.ink, padding: '5px 0', lineHeight: 1.05 }}>
                   <span style={{ fontSize: 10, fontWeight: 700, opacity: 0.85 }}>{dow(date)}</span>
-                  <span style={{ fontSize: 15, fontWeight: 800 }}>{dayNum(date)}</span>
-                  {date === prepDay ? <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: 0.4, marginTop: 1 }}>PREP</span> : null}
+                  <span style={{ fontSize: 15, fontWeight: 700 }}>{dayNum(date)}</span>
+                  {date === prepDay ? <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.4, marginTop: 1 }}>PREP</span> : null}
                 </div>
                 {MEAL_TYPES.map((slot, si) => {
                   const ids = calendar[date]?.[si] ?? [];
@@ -148,7 +148,7 @@ export default function Prep() {
 
           <section data-tray aria-label="To prep" style={{ position: 'sticky', bottom: 'calc(8px + var(--safe-bottom))', background: drag ? C.lilac : '#fff', border: `2px ${drag ? 'dashed' : 'solid'} ${drag ? C.prep : C.line}`, borderRadius: 22, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: '0 -6px 20px rgba(42,31,77,0.08)' }}>
             <div className="between" style={{ alignItems: 'center' }}>
-              <h2 style={{ fontSize: 15, fontWeight: 800 }}>
+              <h2 style={{ fontSize: 15, fontWeight: 700 }}>
                 To prep <span style={{ fontFamily: 'var(--body)', fontSize: 13, color: C.muted }}>{picks.length} meals</span>
               </h2>
               {picks.length < meals.length ? (
@@ -184,7 +184,7 @@ export default function Prep() {
       )}
 
       {drag && dragRecipe ? (
-        <div aria-hidden="true" style={{ position: 'fixed', left: drag.x - 40, top: drag.y - 24, width: 80, padding: '6px 4px', borderRadius: 12, background: METHOD_STYLE[dragRecipe.method].bg, border: `1.5px solid ${METHOD_STYLE[dragRecipe.method].edge}`, fontSize: 11, fontWeight: 800, textAlign: 'center', pointerEvents: 'none', boxShadow: '0 10px 24px rgba(42,31,77,0.25)', zIndex: 50 }}>
+        <div aria-hidden="true" style={{ position: 'fixed', left: drag.x - 40, top: drag.y - 24, width: 80, padding: '6px 4px', borderRadius: 12, background: METHOD_STYLE[dragRecipe.method].bg, border: `1.5px solid ${METHOD_STYLE[dragRecipe.method].edge}`, fontSize: 11, fontWeight: 700, textAlign: 'center', pointerEvents: 'none', boxShadow: '0 10px 24px rgba(42,31,77,0.25)', zIndex: 50 }}>
           {dragRecipe.name}
         </div>
       ) : null}

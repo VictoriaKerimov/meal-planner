@@ -45,7 +45,7 @@ export default function AlmostDone() {
       {review.goingBad.length ? (
         <section className="card" style={{ borderColor: '#FFB3B3' }}>
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 800, color: C.redSoftInk }}>You already have these, but they'll go bad soon</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 700, color: C.redSoftInk }}>You already have these, but they'll go bad soon</h2>
             <p style={{ marginTop: 2, fontSize: 13, fontWeight: 500, color: C.muted }}>Add fresh ones to your list?</p>
           </div>
           {review.goingBad.map((g) => (
@@ -68,7 +68,7 @@ export default function AlmostDone() {
       {review.onList.length ? (
         <section className="card" style={{ borderColor: '#B9D3FA' }}>
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 800, color: C.skyInk }}>Already on your shopping list</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 700, color: C.skyInk }}>Already on your shopping list</h2>
             <p style={{ marginTop: 2, fontSize: 13, fontWeight: 500, color: C.muted }}>Add more for your meals?</p>
           </div>
           {review.onList.map((o) => (
@@ -92,10 +92,10 @@ export default function AlmostDone() {
 
       <section style={{ background: C.mint, borderRadius: 24, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div className="between">
-          <h2 style={{ fontSize: 18, fontWeight: 800 }}>
+          <h2 style={{ fontSize: 18, fontWeight: 700 }}>
             Your list · {items.length} item{items.length === 1 ? '' : 's'}
           </h2>
-          {estimate ? <p style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 800 }}>~${Math.round(estimate)}{prices.length < names.length ? '+' : ''}</p> : null}
+          {estimate ? <p style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700 }}>~${Math.round(estimate)}{prices.length < names.length ? '+' : ''}</p> : null}
         </div>
         {lines.length ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

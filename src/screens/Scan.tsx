@@ -99,7 +99,7 @@ export default function Scan() {
       <section style={{ flexGrow: 1, background: '#fff', borderRadius: '30px 30px 0 0', boxShadow: '0 -6px 20px rgba(42,31,77,0.06)', padding: '22px 20px calc(28px + var(--safe-bottom))', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {stage === 'pick' ? (
           <>
-            <h1 style={{ fontSize: 28, fontWeight: 800 }}>Scan a receipt</h1>
+            <h1 style={{ fontSize: 28, fontWeight: 700 }}>Scan a receipt</h1>
             <button type="button" className="big-btn" onClick={() => cameraRef.current?.click()}>
               {Icon.camera()} Take a photo
             </button>
@@ -122,10 +122,10 @@ export default function Scan() {
         {stage === 'review' ? (
           <>
             <div className="between">
-              <h1 style={{ fontSize: 28, fontWeight: 800 }}>
+              <h1 style={{ fontSize: 28, fontWeight: 700 }}>
                 {lines.length} item{lines.length === 1 ? '' : 's'} found
               </h1>
-              <label style={{ display: 'flex', alignItems: 'baseline', fontFamily: 'var(--display)', fontSize: 24, fontWeight: 800, color: C.primary }}>
+              <label style={{ display: 'flex', alignItems: 'baseline', fontFamily: 'var(--display)', fontSize: 24, fontWeight: 700, color: C.primary }}>
                 $
                 <input aria-label="Receipt total" inputMode="decimal" value={total} placeholder={itemsSum.toFixed(2)} onChange={(e) => setTotal(e.target.value.replace(/[^0-9.]/g, ''))} style={{ width: 90, border: 0, outline: 'none', font: 'inherit', color: 'inherit', background: 'transparent' }} />
               </label>

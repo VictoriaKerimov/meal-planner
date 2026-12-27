@@ -97,7 +97,7 @@ export default function Calendar() {
     <main className="screen no-nav" style={{ padding: 'calc(22px + var(--safe-top)) 16px calc(24px + var(--safe-bottom))', gap: 10, touchAction: drag ? 'none' : undefined }}>
       <header className="head">
         <BackButton label="Back to picking meals" />
-        <h1 className="grow" style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.5 }}>
+        <h1 className="grow" style={{ fontSize: 24, fontWeight: 700, letterSpacing: -0.5 }}>
           {monthDay(draft.start)} – {monthDay(end)}
         </h1>
         <button type="button" className="pill-btn" style={{ padding: '0 18px' }} onClick={() => nav('/plan/review')}>
@@ -119,7 +119,7 @@ export default function Calendar() {
 
       {weeks.map((days, wi) => (
         <section key={wi} aria-label={`Week ${wi + 1}`} style={{ background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 20, padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '42px repeat(4, minmax(0, 1fr))', gap: 4, fontSize: 9.5, fontWeight: 800, letterSpacing: 0.3, textAlign: 'center', marginBottom: 2 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '42px repeat(4, minmax(0, 1fr))', gap: 4, fontSize: 9.5, fontWeight: 700, letterSpacing: 0.3, textAlign: 'center', marginBottom: 2 }}>
             <span />
             {MEAL_TYPES.map((t) => (
               <span key={t} style={{ background: SLOT_PILL[t].bg, color: SLOT_PILL[t].color, borderRadius: 8, padding: '4px 0' }}>
@@ -136,8 +136,8 @@ export default function Calendar() {
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                   <button type="button" onClick={() => togglePrep(di)} aria-pressed={isPrep} aria-label={`${dow(date)} ${dayNum(date)}${isPrep ? ', prep day. Tap to unmark' : '. Tap to make it a prep day'}`} style={{ width: 42, border: 0, borderRadius: 12, background: isPrep ? C.prep : 'transparent', color: isPrep ? '#fff' : C.ink, padding: '5px 0', lineHeight: 1.05, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <span style={{ fontSize: 10, fontWeight: 700, opacity: 0.85 }}>{dow(date)}</span>
-                    <span style={{ fontSize: 15, fontWeight: 800 }}>{dayNum(date)}</span>
-                    {isPrep ? <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: 0.4, marginTop: 1 }}>PREP</span> : null}
+                    <span style={{ fontSize: 15, fontWeight: 700 }}>{dayNum(date)}</span>
+                    {isPrep ? <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.4, marginTop: 1 }}>PREP</span> : null}
                   </button>
                   {dayFlags.length ? (
                     <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1 }}>
@@ -172,7 +172,7 @@ export default function Calendar() {
                         );
                       })}
                       {picked ? (
-                        <button type="button" onClick={() => place(key, picked)} aria-label={`Add ${byId.get(picked)?.name} to ${where}`} style={{ flexGrow: 1, minHeight: 22, border: 0, borderRadius: 7, background: C.lilac, color: C.primaryDark, fontSize: 14, fontWeight: 800, padding: 0 }}>
+                        <button type="button" onClick={() => place(key, picked)} aria-label={`Add ${byId.get(picked)?.name} to ${where}`} style={{ flexGrow: 1, minHeight: 22, border: 0, borderRadius: 7, background: C.lilac, color: C.primaryDark, fontSize: 14, fontWeight: 700, padding: 0 }}>
                           +
                         </button>
                       ) : null}
@@ -187,7 +187,7 @@ export default function Calendar() {
 
       <section aria-label="Your meals" style={{ position: 'sticky', bottom: 'calc(8px + var(--safe-bottom))', background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 22, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: '0 -6px 20px rgba(42,31,77,0.08)' }}>
         <div className="between">
-          <h2 style={{ fontSize: 15, fontWeight: 800 }}>Your meals</h2>
+          <h2 style={{ fontSize: 15, fontWeight: 700 }}>Your meals</h2>
           <p style={{ fontSize: 12, fontWeight: 600, color: C.primaryDark }}>{picked ? 'Tap + on any day' : 'Drag onto a day, or tap one'}</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
@@ -205,7 +205,7 @@ export default function Calendar() {
                 aria-pressed={on}
                 style={{ minHeight: 58, border: `1.5px solid ${n > 0 ? st.edge : C.track}`, borderRadius: 14, background: n > 0 ? st.bg : C.track, boxShadow: on ? `0 0 0 3px ${C.primary}` : 'none', padding: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: n > 0 ? 'grab' : 'default', touchAction: 'none', userSelect: 'none' }}
               >
-                <span style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.1, overflowWrap: 'anywhere' }}>{r.name}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.1, overflowWrap: 'anywhere' }}>{r.name}</span>
                 <span style={{ fontSize: 11, fontWeight: 600, color: C.muted, display: 'flex', alignItems: 'center', gap: 2 }}>
                   {n > 0 ? `${n} left` : 'all placed'}
                   {flagsFor(r.id).map((f) => (
@@ -219,7 +219,7 @@ export default function Calendar() {
       </section>
 
       {drag ? (
-        <div aria-hidden="true" style={{ position: 'fixed', left: drag.x - 40, top: drag.y - 24, width: 80, padding: '6px 4px', borderRadius: 12, background: METHOD_STYLE[byId.get(drag.id)!.method].bg, border: `1.5px solid ${METHOD_STYLE[byId.get(drag.id)!.method].edge}`, fontSize: 11, fontWeight: 800, textAlign: 'center', pointerEvents: 'none', boxShadow: '0 10px 24px rgba(42,31,77,0.25)', zIndex: 50 }}>
+        <div aria-hidden="true" style={{ position: 'fixed', left: drag.x - 40, top: drag.y - 24, width: 80, padding: '6px 4px', borderRadius: 12, background: METHOD_STYLE[byId.get(drag.id)!.method].bg, border: `1.5px solid ${METHOD_STYLE[byId.get(drag.id)!.method].edge}`, fontSize: 11, fontWeight: 700, textAlign: 'center', pointerEvents: 'none', boxShadow: '0 10px 24px rgba(42,31,77,0.25)', zIndex: 50 }}>
           {byId.get(drag.id)!.name}
         </div>
       ) : null}
@@ -231,7 +231,7 @@ export default function Calendar() {
             <div className="row" style={{ gap: 10 }}>
               <span style={{ width: 36, height: 36, borderRadius: 12, background: flagOpen.tint, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{Icon.flag(20, flagOpen.color)}</span>
               <div style={{ lineHeight: 1.2 }}>
-                <p style={{ fontFamily: 'var(--display)', fontSize: 18, fontWeight: 800 }}>{flagOpen.name}</p>
+                <p style={{ fontFamily: 'var(--display)', fontSize: 18, fontWeight: 700 }}>{flagOpen.name}</p>
                 <p style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>Goes bad {flagOpen.when}</p>
               </div>
             </div>

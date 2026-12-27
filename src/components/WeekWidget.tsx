@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store';
 import { C, Icon, Sheet } from './ui';
-import { MEAL_TYPES, METHOD_INK, METHOD_STYLE } from '../theme';
+import { MEAL_TYPES, METHOD_STYLE } from '../theme';
+import { RecipeThumb } from './Thumb';
 import { addDays, dayNum, dow, fromISO, longDay, today } from '../lib/dates';
 import { isClose } from '../lib/prep';
 import { recipeNutrition } from '../lib/recipes';
@@ -46,7 +47,7 @@ export default function WeekWidget() {
   return (
     <section>
       <div className="between" style={{ alignItems: 'center', marginBottom: 10 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800 }}>{day === now ? "Today's menu" : longDay(day)}</h2>
+        <h2 className="h2">{day === now ? "Today's menu" : longDay(day)}</h2>
         {day !== now ? (
           <button type="button" className="link" onClick={() => setDay(now)}>
             Today
@@ -107,29 +108,33 @@ export default function WeekWidget() {
         </p>
       ) : null}
 
-      <div className="grid2">
+      <div className="list">
         {list.map(({ slot: si, idx, id }, i) => {
           const r = recipes.find((x) => x.id === id);
           if (!r) return null;
-          const st = METHOD_STYLE[r.method];
           return (
-            <div key={`${si}-${idx}`} style={{ position: 'relative', background: st.bg, border: `1.5px solid ${r.method === 'Microwave' ? C.lineStrong : 'transparent'}`, borderRadius: 22 }}>
-              <Link to={`/recipe/${r.id}`} style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <p style={{ fontSize: 12, fontWeight: 700, color: METHOD_INK[r.method], paddingRight: 22 }}>
-                  {MEAL_TYPES[si].toUpperCase()} · {r.mins} MIN
-                </p>
-                <h3 style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{r.name}</h3>
-                <p style={{ marginTop: 4, fontSize: 13, fontWeight: 500 }}>{st.label}</p>
-                {eaten[i] ? <p style={{ alignSelf: 'flex-start', background: '#fff', color: C.mintInk, borderRadius: 10, padding: '3px 9px', fontSize: 12, fontWeight: 800 }}>✓ Eaten</p> : null}
+            <div key={`${si}-${idx}`} style={{ display: 'flex', alignItems: 'center' }}>
+              <Link to={`/recipe/${r.id}`} className="item" style={{ paddingRight: 0, flexGrow: 1, minWidth: 0, width: 'auto' }}>
+                <RecipeThumb recipe={r} />
+                <span className="grow">
+                  <span className="meta">
+                    {MEAL_TYPES[si]} · {r.mins} min
+                  </span>
+                  <span className="name">{r.name}</span>
+                  {eaten[i] ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: C.mintInk, fontSize: 13, fontWeight: 600 }}>{Icon.check(13)}Eaten</span>
+                  ) : null}
+                </span>
               </Link>
-              <button type="button" aria-label={`Remove ${r.name}`} onClick={() => removeMealFromDay(day, si, idx)} style={{ position: 'absolute', top: 8, right: 8, width: 26, height: 26, border: 0, borderRadius: 13, background: 'rgba(255,255,255,0.75)', color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-                {Icon.close(12)}
+              <button type="button" aria-label={`Remove ${r.name}`} onClick={() => removeMealFromDay(day, si, idx)} style={{ width: 44, height: 44, flexShrink: 0, border: 0, background: 'transparent', color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                {Icon.close(15)}
               </button>
             </div>
           );
         })}
-        <button type="button" onClick={() => setAdding(true)} style={{ minHeight: 96, background: '#fff', border: '1.5px dashed #B9ACE8', borderRadius: 22, padding: 14, color: C.primaryDark, fontSize: 15, fontWeight: 700 }}>
-          + Add a meal
+        <button type="button" onClick={() => setAdding(true)} className="item" style={{ minHeight: 52, color: C.primaryDark, fontSize: 15, fontWeight: 700 }}>
+          <span style={{ width: 56, display: 'flex', justifyContent: 'center' }}>{Icon.plus(20)}</span>
+          Add a meal
         </button>
       </div>
 

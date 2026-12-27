@@ -18,7 +18,7 @@ export default function Money() {
   const weeks = weeklyIn(receipts, key);
   const nowWeek = Math.min(4, Math.floor((Number(now.slice(8, 10)) - 1) / 7));
   const shownWeeks = weeks.slice(0, nowWeek + 1);
-  const max = Math.max(1, ...shownWeeks);
+  const max = Math.max(1, budget ?? 0, ...shownWeeks);
   const meals = mealsIn(calendar, key);
   const suggestion = suggestBudget(receipts);
   const [dollars, cents] = spent.toFixed(2).split('.');
@@ -32,11 +32,11 @@ export default function Money() {
     <main className="screen">
       <h1 className="title-xl">Money</h1>
 
-      <section className="card" style={{ padding: 18, borderRadius: 26, gap: 14 }}>
+      <section className="card" style={{ gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <p style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>{monthLongName(key)} so far</p>
-            <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 40, fontWeight: 800, lineHeight: 1 }}>
+            <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 40, fontWeight: 700, lineHeight: 1 }}>
               ${dollars}
               <span style={{ fontSize: 22 }}>.{cents}</span>
             </p>
@@ -47,12 +47,17 @@ export default function Money() {
             </p>
           ) : null}
         </div>
-        <div role="img" aria-label={`Weekly spending: ${shownWeeks.map((w, i) => `week ${i + 1} $${Math.round(w)}`).join(', ')}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 120 }}>
+        <div role="img" aria-label={`Weekly spending: ${shownWeeks.map((w, i) => `week ${i + 1} $${Math.round(w)}`).join(', ')}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 120, position: 'relative' }}>
+          {budget ? (
+            <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (budget / max) * 92, borderTop: `1.5px dashed ${C.prep}` }}>
+              <span style={{ position: 'absolute', right: 0, bottom: 2, fontSize: 11, fontWeight: 600, color: C.primaryDark }}>${budget} budget</span>
+            </div>
+          ) : null}
           {shownWeeks.map((w, i) => {
             const isNow = i === nowWeek;
             return (
               <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                <div style={{ width: '100%', height: Math.max(8, (w / max) * 92), borderRadius: 14, background: isNow ? C.primary : C.lilac }} />
+                <div style={{ width: '100%', height: Math.max(8, (w / max) * 92), borderRadius: 8, background: isNow ? C.primary : C.lilac }} />
                 <span style={{ fontSize: 12, fontWeight: isNow ? 800 : 700, color: isNow ? C.ink : C.muted, whiteSpace: 'nowrap' }}>
                   {isNow ? 'Now' : `Wk ${i + 1}`} · ${Math.round(w)}
                 </span>
@@ -60,29 +65,33 @@ export default function Money() {
             );
           })}
         </div>
-        <Link to="/money/months" style={{ height: 46, borderRadius: 23, background: C.lilac, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, fontWeight: 700 }}>
+        <Link to="/money/months" style={{ height: 46, borderRadius: 14, background: C.lilac, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, fontWeight: 700 }}>
           {Icon.calendar(18)}See all my months
         </Link>
       </section>
 
-      <section style={{ background: C.butter, borderRadius: 26, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <section style={{ background: C.butter, borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {budget ? (
           <>
-            <p style={{ fontSize: 13, fontWeight: 700 }}>MY BUDGET</p>
-            <h2 style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>${budget} a week</h2>
+            <div className="between">
+              <h2 className="h2">${budget} a week</h2>
+              <button type="button" onClick={openBudget} className="link">
+                Change
+              </button>
+            </div>
+            <div className="bar-track" style={{ background: '#fff', margin: '2px 0' }}>
+              <div className="bar-fill" style={{ width: `${Math.min(100, (weeks[nowWeek] / budget) * 100)}%`, background: weeks[nowWeek] <= budget ? C.primary : C.redStrong }} />
+            </div>
             <p style={{ fontSize: 14, fontWeight: 600, color: C.butterInk }}>
               This week: ${Math.round(weeks[nowWeek])} spent
               {weeks[nowWeek] <= budget ? `, $${Math.round(budget - weeks[nowWeek])} left` : `, $${Math.round(weeks[nowWeek] - budget)} over`}
             </p>
-            <button type="button" onClick={openBudget} style={{ alignSelf: 'flex-start', height: 44, marginTop: 4, padding: '0 20px', border: 0, borderRadius: 22, background: C.ink, color: '#fff', fontSize: 15, fontWeight: 700 }}>
-              Change budget
-            </button>
           </>
         ) : (
           <>
-            <p style={{ fontSize: 13, fontWeight: 700 }}>{suggestion ? 'FROM YOUR RECEIPTS' : 'BUDGET'}</p>
-            <h2 style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{suggestion ? `Try $${suggestion} a week` : 'Set a weekly budget'}</h2>
-            <button type="button" onClick={openBudget} style={{ alignSelf: 'flex-start', height: 44, marginTop: 4, padding: '0 20px', border: 0, borderRadius: 22, background: C.ink, color: '#fff', fontSize: 15, fontWeight: 700 }}>
+            <p style={{ fontSize: 13, fontWeight: 700 }}>{suggestion ? 'From your receipts' : 'Budget'}</p>
+            <h2 style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.1 }}>{suggestion ? `Try $${suggestion} a week` : 'Set a weekly budget'}</h2>
+            <button type="button" onClick={openBudget} style={{ alignSelf: 'flex-start', height: 44, marginTop: 4, padding: '0 20px', border: 0, borderRadius: 22, background: C.primary, color: '#fff', fontSize: 15, fontWeight: 700 }}>
               Set my budget
             </button>
           </>
@@ -90,13 +99,13 @@ export default function Money() {
       </section>
 
       <div className="grid2">
-        <section style={{ background: C.mint, borderRadius: 22, padding: '14px 16px' }}>
+        <section style={{ background: C.mint, borderRadius: 18, padding: '14px 16px' }}>
           <p style={{ fontSize: 13, fontWeight: 700, color: C.mintInk }}>Per meal</p>
-          <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 28, fontWeight: 800 }}>{meals && spent ? money(spent / meals) : '—'}</p>
+          <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 28, fontWeight: 700 }}>{meals && spent ? money(spent / meals) : 'No meals yet'}</p>
         </section>
-        <Link to="/went-bad" style={{ background: C.redSoft, borderRadius: 22, padding: '14px 16px', display: 'block', position: 'relative' }}>
+        <Link to="/went-bad" style={{ background: C.redSoft, borderRadius: 18, padding: '14px 16px', display: 'block', position: 'relative' }}>
           <p style={{ fontSize: 13, fontWeight: 700, color: C.redSoftInk }}>Went bad</p>
-          <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 28, fontWeight: 800, color: C.redSoftInk }}>{money(wasteIn(wentBad, key))}</p>
+          <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 28, fontWeight: 700, color: C.redSoftInk }}>{money(wasteIn(wentBad, key))}</p>
           <span style={{ position: 'absolute', top: 14, right: 14, color: C.redSoftInk }}>{Icon.chevronRight(18)}</span>
         </Link>
       </div>

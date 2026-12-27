@@ -24,7 +24,7 @@ export default function ConnectPlate() {
 
   return (
     <section style={{ background: '#fff', border: `1.5px solid ${C.line}`, borderRadius: 24, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h2 style={{ fontSize: 20, fontWeight: 800 }}>Connect Calorie Tracker</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 700 }}>Connect Calorie Tracker</h2>
       {code ? (
         <>
           <p style={{ background: C.lilac, borderRadius: 16, padding: 14, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 18, fontWeight: 700, lineHeight: 1.5, textAlign: 'center', overflowWrap: 'anywhere', userSelect: 'all', WebkitUserSelect: 'all' }}>{code}</p>

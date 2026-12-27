@@ -42,7 +42,7 @@ export default function RecipeLibrary() {
       {open ? (
         <div style={{ background: '#fff', border: `1.5px solid ${C.lineStrong}`, borderRadius: 20, padding: 14, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: softShadow }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <p className="label muted">CUISINE</p>
+            <p className="label muted">Cuisine</p>
             <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
               {allCuisines.map((c) => (
                 <button key={c} type="button" aria-pressed={cuisines.includes(c)} onClick={() => setCuisines(toggle(cuisines, c))} className="chip" style={{ height: 34, fontSize: 13, ...opt(cuisines.includes(c), C.primary) }}>
@@ -52,7 +52,7 @@ export default function RecipeLibrary() {
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <p className="label muted">COOKING METHOD</p>
+            <p className="label muted">Cooking method</p>
             <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
               {METHODS.map((m) => (
                 <button key={m} type="button" aria-pressed={methods.includes(m)} onClick={() => setMethods(toggle(methods, m))} className="chip" style={{ height: 34, fontSize: 13, ...opt(methods.includes(m), C.ink) }}>
@@ -75,7 +75,7 @@ export default function RecipeLibrary() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         {shown.map((c) => (
           <FoodCard key={c.id} vertical photo={COVER_PHOTOS[c.id]} height={175} onOpen={() => nav(`/recipe/library/${c.id}`)}>
-            <span style={{ fontFamily: 'var(--display)', fontSize: 17, fontWeight: 800, lineHeight: 1.1 }}>{c.name}</span>
+            <span style={{ fontFamily: 'var(--display)', fontSize: 17, fontWeight: 700, lineHeight: 1.1 }}>{c.name}</span>
             <span style={{ fontSize: 13, fontWeight: 700, color: C.primaryDark }}>
               {c.recipes.length} recipes
             </span>

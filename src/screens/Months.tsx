@@ -37,9 +37,9 @@ export default function Months() {
         ))}
       </div>
 
-      <section style={{ background: C.lilac, borderRadius: 26, padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <p style={{ fontSize: 13, fontWeight: 700, color: C.primaryDark }}>{monthLabel(key, true).toUpperCase()}</p>
-        <p style={{ fontFamily: 'var(--display)', fontSize: 44, fontWeight: 800, lineHeight: 1 }}>
+      <section style={{ background: C.lilac, borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <p style={{ fontSize: 13, fontWeight: 700, color: C.primaryDark }}>{monthLabel(key, true)}</p>
+        <p style={{ fontFamily: 'var(--display)', fontSize: 44, fontWeight: 700, lineHeight: 1 }}>
           ${dollars}
           <span style={{ fontSize: 24 }}>.{cents}</span>
         </p>
@@ -49,7 +49,7 @@ export default function Months() {
       </section>
 
       <section className="card" style={{ gap: 12 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 800 }}>Where it went</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700 }}>Where it went</h2>
         {cats.map((c) => (
           <div key={c.name}>
             <div className="between" style={{ fontSize: 14, fontWeight: 700 }}>
@@ -66,19 +66,19 @@ export default function Months() {
 
       <div className="grid2">
         {monthBudget !== null ? (
-          <section style={{ background: spent <= monthBudget ? C.mint : C.lilac, borderRadius: 22, padding: '14px 16px' }}>
+          <section style={{ background: spent <= monthBudget ? C.mint : C.lilac, borderRadius: 18, padding: '14px 16px' }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: spent <= monthBudget ? C.mintInk : C.primaryDark }}>{spent <= monthBudget ? 'Under budget' : 'Over budget'}</p>
-            <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 26, fontWeight: 800 }}>{money(Math.abs(monthBudget - spent))}</p>
+            <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 26, fontWeight: 700 }}>{money(Math.abs(monthBudget - spent))}</p>
           </section>
         ) : (
-          <section style={{ background: C.mint, borderRadius: 22, padding: '14px 16px' }}>
+          <section style={{ background: C.mint, borderRadius: 18, padding: '14px 16px' }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: C.mintInk }}>Per meal</p>
-            <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 26, fontWeight: 800 }}>{meals && spent ? money(spent / meals) : '—'}</p>
+            <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 26, fontWeight: 700 }}>{meals && spent ? money(spent / meals) : '—'}</p>
           </section>
         )}
-        <section style={{ background: C.redSoft, borderRadius: 22, padding: '14px 16px' }}>
+        <section style={{ background: C.redSoft, borderRadius: 18, padding: '14px 16px' }}>
           <p style={{ fontSize: 13, fontWeight: 700, color: C.redSoftInk }}>Went bad</p>
-          <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 26, fontWeight: 800, color: C.redSoftInk }}>{money(wasteIn(wentBad, key))}</p>
+          <p style={{ marginTop: 2, fontFamily: 'var(--display)', fontSize: 26, fontWeight: 700, color: C.redSoftInk }}>{money(wasteIn(wentBad, key))}</p>
         </section>
       </div>
     </main>

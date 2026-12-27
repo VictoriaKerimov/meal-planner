@@ -177,7 +177,7 @@ export default function ImportRecipe() {
               <button type="button" aria-label="Less time" onClick={() => set({ mins: Math.max(0, draft.mins - 5) })} style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: C.track, fontSize: 18, fontWeight: 700 }}>
                 −
               </button>
-              <span style={{ minWidth: 64, textAlign: 'center', fontWeight: 800 }}>{draft.mins} min</span>
+              <span style={{ minWidth: 64, textAlign: 'center', fontWeight: 700 }}>{draft.mins} min</span>
               <button type="button" aria-label="More time" onClick={() => set({ mins: Math.min(60, draft.mins + 5) })} style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: C.primary, color: '#fff', fontSize: 18, fontWeight: 700 }}>
                 +
               </button>
